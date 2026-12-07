@@ -269,7 +269,9 @@ final class Request
 
         $path = ltrim($path, '/');
 
-        return $path === '' ? $root : $root . '/' . $path;
+        // The canonical root keeps its trailing slash so the homepage canonical,
+        // sitemap entry and internal links all agree on one URL shape.
+        return $path === '' ? rtrim($root, '/') . '/' : $root . '/' . $path;
     }
 
     public function fullUrl(): string

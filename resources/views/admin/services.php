@@ -46,7 +46,7 @@ $view->setSection('page_actions', '<a href="' . e(route('admin.plans')) . '" cla
         </button>
 
         <div data-accordion-panel class="mt-4">
-            <form method="post" action="<?= e(route('admin.service.store')) ?>" class="space-y-4">
+            <form method="post" action="<?= e(route('admin.service.store')) ?>" enctype="multipart/form-data" class="space-y-4">
                 <?= csrf_field() ?>
                 <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
                     <label class="block sm:col-span-2 xl:col-span-1">
@@ -84,6 +84,12 @@ $view->setSection('page_actions', '<a href="' . e(route('admin.plans')) . '" cla
                         <span class="<?= e($labelClass) ?>">Popularity</span>
                         <input type="number" name="popular" value="<?= e(old('popular', '0')) ?>" min="0" max="127" step="1" inputmode="numeric" class="<?= e($input) ?> mt-1">
                         <span class="mt-1 block text-xs text-ink-400">Higher sorts first on the home grid.</span>
+                    </label>
+
+                    <label class="block sm:col-span-2 xl:col-span-3">
+                        <span class="<?= e($labelClass) ?>">Brand image</span>
+                        <input type="file" name="image" accept="image/jpeg,image/png,image/webp,image/avif" class="<?= e($input) ?> mt-1 file:mr-3 file:rounded-brand file:border-0 file:bg-brand-50 file:px-3 file:py-1.5 file:text-xs file:font-black file:text-brand-700">
+                        <span class="mt-1 block text-xs text-ink-400">JPEG, PNG, WEBP or AVIF, up to 5 MB. Landscape images look best on the brand tile and page hero.</span>
                     </label>
 
                     <label class="block sm:col-span-2 xl:col-span-3">
@@ -159,6 +165,7 @@ $view->setSection('page_actions', '<a href="' . e(route('admin.plans')) . '" cla
                         $active = (int) ($service['is_active'] ?? 0) === 1;
                         $inHome = (int) ($service['show_in_home'] ?? 0) === 1;
                         $count = (int) ($planCounts[$sid] ?? 0);
+                        $serviceImage = media_url((string) ($service['image_path'] ?? ''));
                         ?>
                         <tr>
                             <td>
@@ -187,7 +194,7 @@ $view->setSection('page_actions', '<a href="' . e(route('admin.plans')) . '" cla
                         </tr>
                         <tr>
                             <td colspan="6" data-accordion-panel class="bg-brand-50/40">
-                                <form method="post" action="<?= e(route('admin.service.update', ['id' => $sid])) ?>" class="space-y-4 py-2">
+                                <form method="post" action="<?= e(route('admin.service.update', ['id' => $sid])) ?>" enctype="multipart/form-data" class="space-y-4 py-2">
                                     <?= csrf_field() ?>
                                     <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
                                         <label class="block sm:col-span-2 xl:col-span-1">
@@ -215,6 +222,25 @@ $view->setSection('page_actions', '<a href="' . e(route('admin.plans')) . '" cla
                                             <span class="<?= e($labelClass) ?>">Popularity</span>
                                             <input type="number" name="popular" value="<?= e((string) (int) ($service['popular'] ?? 0)) ?>" min="0" max="127" step="1" inputmode="numeric" class="<?= e($input) ?> mt-1">
                                         </label>
+                                        <div class="block sm:col-span-2 xl:col-span-3">
+                                            <span class="<?= e($labelClass) ?>">Brand image</span>
+                                            <div class="mt-1 flex flex-wrap items-center gap-3 rounded-brand border border-brand-200 bg-white p-3">
+                                                <?php if ($serviceImage !== ''): ?>
+                                                    <img src="<?= e($serviceImage) ?>" alt="<?= e((string) ($service['name'] ?? 'Service')) ?> brand image" width="120" height="68" loading="lazy" decoding="async" class="h-[68px] w-[120px] rounded-brand object-cover ring-1 ring-brand-100">
+                                                <?php else: ?>
+                                                    <span class="grid h-[68px] w-[120px] place-items-center rounded-brand bg-brand-50 text-xs font-bold text-ink-400">No image</span>
+                                                <?php endif; ?>
+                                                <label class="min-w-[14rem] flex-1">
+                                                    <span class="sr-only">Replace brand image</span>
+                                                    <input type="file" name="image" accept="image/jpeg,image/png,image/webp,image/avif" class="<?= e($input) ?> file:mr-3 file:rounded-brand file:border-0 file:bg-brand-50 file:px-3 file:py-1.5 file:text-xs file:font-black file:text-brand-700">
+                                                </label>
+                                                <?php if ($serviceImage !== ''): ?>
+                                                    <label class="flex cursor-pointer items-center gap-2 text-xs font-bold text-rose-700">
+                                                        <input type="checkbox" name="remove_image" value="1" class="<?= e($box) ?> accent-rose-600"> Remove image
+                                                    </label>
+                                                <?php endif; ?>
+                                            </div>
+                                        </div>
                                         <label class="block sm:col-span-2 xl:col-span-3">
                                             <span class="<?= e($labelClass) ?>">Tagline</span>
                                             <input type="text" name="tagline" value="<?= e((string) ($service['tagline'] ?? '')) ?>" maxlength="160" class="<?= e($input) ?> mt-1">

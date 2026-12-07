@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controllers;
 
 use App\Core\Controller;
+use App\Core\Database;
 use App\Core\Request;
 use App\Core\Response;
 use App\Core\Settings;
@@ -182,11 +183,22 @@ final class PageController extends Controller
             'User-agent: *',
             'Allow: /',
             '',
-            '# Crawl the catalogue, the policies and the FAQ. Sign-in and account',
-            '# pages never hold public content, so there is nothing to hide and',
-            '# nothing to fetch but a login form.',
+            '# Utility, account and checkout screens never hold public content.',
+            '# Crawling them only wastes a budget on forms and private order pages.',
+            'Disallow: /admin',
+            'Disallow: /account',
+            'Disallow: /cart',
+            'Disallow: /checkout',
+            'Disallow: /order/',
+            'Disallow: /track',
+            'Disallow: /login',
+            'Disallow: /register',
+            'Disallow: /forgot-password',
+            'Disallow: /reset-password',
+            'Disallow: /health',
+            'Disallow: /api/',
             '',
-            'Sitemap: ' . url('sitemap.xml'),
+            'Sitemap: ' . route('sitemap'),
             '',
         ]);
 
@@ -195,19 +207,20 @@ final class PageController extends Controller
 
     public function sitemap(Request $request): Response
     {
-        $today = date('Y-m-d');
+        $catalogueMod = $this->latestCatalogueMod();
 
+        // lastmod is a real signal: it is the newest row updated_at for
+        // catalogue pages and the template mtime for hand-written pages.
         $urls = [
-            ['loc' => route('home'), 'changefreq' => 'daily', 'priority' => '1.0'],
-            ['loc' => route('plans'), 'changefreq' => 'daily', 'priority' => '0.9'],
-            ['loc' => route('how'), 'changefreq' => 'monthly', 'priority' => '0.7'],
-            ['loc' => route('faq'), 'changefreq' => 'weekly', 'priority' => '0.7'],
-            ['loc' => route('track'), 'changefreq' => 'monthly', 'priority' => '0.5'],
-            ['loc' => route('contact'), 'changefreq' => 'monthly', 'priority' => '0.6'],
-            ['loc' => route('about'), 'changefreq' => 'yearly', 'priority' => '0.5'],
-            ['loc' => route('terms'), 'changefreq' => 'yearly', 'priority' => '0.3'],
-            ['loc' => route('privacy'), 'changefreq' => 'yearly', 'priority' => '0.3'],
-            ['loc' => route('refund'), 'changefreq' => 'yearly', 'priority' => '0.3'],
+            ['loc' => route('home'), 'changefreq' => 'daily', 'priority' => '1.0', 'lastmod' => $catalogueMod],
+            ['loc' => route('plans'), 'changefreq' => 'daily', 'priority' => '0.9', 'lastmod' => $catalogueMod],
+            ['loc' => route('how'), 'changefreq' => 'monthly', 'priority' => '0.7', 'lastmod' => $this->viewLastMod('how-it-works')],
+            ['loc' => route('faq'), 'changefreq' => 'weekly', 'priority' => '0.7', 'lastmod' => $this->viewLastMod('faq')],
+            ['loc' => route('contact'), 'changefreq' => 'monthly', 'priority' => '0.6', 'lastmod' => $this->viewLastMod('contact')],
+            ['loc' => route('about'), 'changefreq' => 'yearly', 'priority' => '0.5', 'lastmod' => $this->viewLastMod('about')],
+            ['loc' => route('terms'), 'changefreq' => 'yearly', 'priority' => '0.3', 'lastmod' => $this->viewLastMod('terms')],
+            ['loc' => route('privacy'), 'changefreq' => 'yearly', 'priority' => '0.3', 'lastmod' => $this->viewLastMod('privacy')],
+            ['loc' => route('refund'), 'changefreq' => 'yearly', 'priority' => '0.3', 'lastmod' => $this->viewLastMod('refund')],
         ];
 
         foreach ((new Service())->activeOrdered() as $service) {
@@ -218,10 +231,13 @@ final class PageController extends Controller
                 continue;
             }
 
+            $updated = trim((string) ($service['updated_at'] ?? ''));
+
             $urls[] = [
                 'loc' => route('service.show', ['slug' => $slug]),
                 'changefreq' => 'daily',
                 'priority' => '0.8',
+                'lastmod' => $updated === '' ? $catalogueMod : date('Y-m-d', (int) strtotime($updated)),
             ];
         }
 
@@ -231,7 +247,7 @@ final class PageController extends Controller
         foreach ($urls as $url) {
             $lines[] = '  <url>';
             $lines[] = '    <loc>' . e((string) $url['loc']) . '</loc>';
-            $lines[] = '    <lastmod>' . $today . '</lastmod>';
+            $lines[] = '    <lastmod>' . e((string) $url['lastmod']) . '</lastmod>';
             $lines[] = '    <changefreq>' . e((string) $url['changefreq']) . '</changefreq>';
             $lines[] = '    <priority>' . e((string) $url['priority']) . '</priority>';
             $lines[] = '  </url>';
@@ -243,6 +259,38 @@ final class PageController extends Controller
         // output printed raw - every value passes through e().
         return (new Response(implode("\n", $lines) . "\n", 200))
             ->withHeader('Content-Type', 'application/xml; charset=utf-8');
+    }
+
+    /**
+     * Newest catalogue write, used as the honest lastmod for / and /plans.
+     * Falls back to the catalogue view mtime if no rows are live yet.
+     */
+    private function latestCatalogueMod(): string
+    {
+        $latest = null;
+
+        foreach (['services', 'plans'] as $table) {
+            $row = Database::selectOne('select max(updated_at) as latest from ' . $table . ' where is_active = 1');
+            $value = trim((string) ($row['latest'] ?? ''));
+
+            if ($value !== '') {
+                $timestamp = (int) strtotime($value);
+
+                if ($timestamp > 0 && ($latest === null || $timestamp > $latest)) {
+                    $latest = $timestamp;
+                }
+            }
+        }
+
+        return $latest === null ? $this->viewLastMod('plans') : date('Y-m-d', $latest);
+    }
+
+    private function viewLastMod(string $page): string
+    {
+        $file = app()->basePath('resources/views/pages/' . $page . '.php');
+        $timestamp = is_file($file) ? (int) filemtime($file) : 0;
+
+        return date('Y-m-d', $timestamp > 0 ? $timestamp : time());
     }
 
     /**

@@ -41,8 +41,20 @@ return [
 
     'mail' => [
         'driver' => Env::get('MAIL_DRIVER', 'log'),
-        'from_address' => Env::get('MAIL_FROM_ADDRESS', 'hello@example.com'),
+        'from_address' => Env::get('MAIL_FROM_ADDRESS', 'no-reply@dexxozzbd.com'),
         'from_name' => Env::get('MAIL_FROM_NAME', 'DexxozzBD Support'),
+    ],
+
+    // Analytics is opt-in per environment. Empty IDs render no script at all;
+    // when a consent gate is on, gtag is only loaded after the visitor agrees.
+    'analytics' => [
+        'ga_id' => Env::get('GOOGLE_ANALYTICS_ID', ''),
+        'ads_id' => Env::get('GOOGLE_ADS_ID', ''),
+        'ads_conversion_label' => Env::get('GOOGLE_ADS_CONVERSION_LABEL', ''),
+        'consent_required' => filter_var(
+            (string) Env::get('ANALYTICS_CONSENT_REQUIRED', 'true'),
+            FILTER_VALIDATE_BOOL
+        ),
     ],
 
     // Only enable when the site really is served over TLS; enabling it on plain

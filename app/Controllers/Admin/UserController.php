@@ -11,6 +11,7 @@ use App\Core\Response;
 use App\Exceptions\HttpException;
 use App\Models\AuditLog;
 use App\Models\Order;
+use App\Models\OrderItem;
 use App\Models\User;
 
 /**

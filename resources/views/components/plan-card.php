@@ -24,6 +24,8 @@ $stock = (int) ($plan['stock'] ?? -1);
 $serviceName = (string) ($plan['service_name'] ?? '');
 $serviceSlug = (string) ($plan['service_slug'] ?? '');
 $featured = (int) ($plan['is_featured'] ?? 0) === 1;
+$image = media_url((string) ($plan['image_path'] ?? ''));
+$imageAlt = trim($serviceName . ' ' . $title . ' subscription plan');
 
 // A raw hex colour from the admin field goes into a style attribute, so it is
 // validated here and falls back to the brand violet.
@@ -51,11 +53,15 @@ $badgeTone = match ($badge) {
     <?php endif; ?>
 
     <div class="relative flex h-24 items-center gap-3 overflow-hidden px-4" style="<?= e($tileStyle) ?>">
+        <?php if ($image !== ''): ?>
+            <img src="<?= e($image) ?>" alt="<?= e($imageAlt) ?>" width="640" height="240" loading="lazy" decoding="async" class="absolute inset-0 h-full w-full object-cover opacity-55">
+            <span class="absolute inset-0 bg-gradient-to-r from-black/55 via-black/25 to-transparent" aria-hidden="true"></span>
+        <?php endif; ?>
         <span class="animate-shimmer absolute inset-0 bg-gradient-to-r from-white/0 via-white/30 to-white/0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"></span>
-        <span class="grid h-12 w-12 shrink-0 place-items-center rounded-brand bg-white/15 text-lg font-black text-white ring-1 ring-white/30 backdrop-blur">
+        <span class="relative grid h-12 w-12 shrink-0 place-items-center rounded-brand bg-white/15 text-lg font-black text-white ring-1 ring-white/30 backdrop-blur">
             <?= e($mark) ?>
         </span>
-        <span class="min-w-0">
+        <span class="relative min-w-0">
             <?php if ($serviceSlug !== ''): ?>
                 <a href="<?= e(route('service.show', ['slug' => $serviceSlug])) ?>" class="block truncate text-sm font-bold text-white hover:underline">
                     <?= e($serviceName) ?>

@@ -13,7 +13,7 @@ final class Plan extends Model
 
     protected array $fillable = [
         'service_id', 'title', 'duration_months', 'seats', 'quality', 'device',
-        'price', 'compare_at_price', 'stock', 'badge', 'description',
+        'price', 'compare_at_price', 'stock', 'badge', 'image_path', 'description',
         'sort_order', 'is_active', 'is_featured',
     ];
 
@@ -50,7 +50,7 @@ final class Plan extends Model
     {
         return Database::select(
             'select p.id, p.title, p.price, p.compare_at_price, p.duration_months, p.seats,
-                    p.badge, p.quality, p.stock, s.name as service_name, s.slug as service_slug,
+                    p.badge, p.image_path, p.quality, p.stock, s.name as service_name, s.slug as service_slug,
                     s.brand_color, s.logo_mark
                from plans p
                inner join services s on s.id = p.service_id

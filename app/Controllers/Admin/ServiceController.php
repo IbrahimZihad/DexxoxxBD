@@ -12,6 +12,7 @@ use App\Exceptions\HttpException;
 use App\Models\AuditLog;
 use App\Models\Plan;
 use App\Models\Service;
+use App\Services\ImageService;
 
 /**
  * Catalogue services (Netflix, Spotify, ChatGPT ...) - the brand row every plan
@@ -63,7 +64,19 @@ final class ServiceController extends Controller
             return $this->refuse('Add a slug or a name we can turn into one.');
         }
 
-        $id = $services->create($this->row($data, $slug));
+        $image = (new ImageService())->store($this->file($request), 'services');
+
+        if ($image['error'] !== '') {
+            return $this->refuse($image['error']);
+        }
+
+        $row = $this->row($data, $slug);
+
+        if ($image['path'] !== null) {
+            $row['image_path'] = $image['path'];
+        }
+
+        $id = $services->create($row);
 
         AuditLog::record('service.created', 'service', $id, sprintf(
             'Created service "%s" (%s) in category "%s".',
@@ -95,7 +108,28 @@ final class ServiceController extends Controller
             return $this->refuse('Add a slug or a name we can turn into one.');
         }
 
-        $services->update($serviceId, $this->row($data, $slug));
+        $images = new ImageService();
+        $upload = $images->store($this->file($request), 'services');
+
+        if ($upload['error'] !== '') {
+            return $this->refuse($upload['error']);
+        }
+
+        $row = $this->row($data, $slug);
+        $oldImage = (string) ($service['image_path'] ?? '');
+        $removeImage = (string) $request->input('remove_image', '') === '1';
+
+        if ($upload['path'] !== null) {
+            $row['image_path'] = $upload['path'];
+        } elseif ($removeImage) {
+            $row['image_path'] = null;
+        }
+
+        $services->update($serviceId, $row);
+
+        if (($upload['path'] !== null || $removeImage) && $oldImage !== '') {
+            $images->remove($oldImage);
+        }
 
         AuditLog::record('service.updated', 'service', $serviceId, sprintf(
             'Updated service "%s" (%s).',
@@ -151,6 +185,7 @@ final class ServiceController extends Controller
         }
 
         $services->delete($serviceId);
+        (new ImageService())->remove((string) ($service['image_path'] ?? ''));
 
         AuditLog::record('service.deleted', 'service', $serviceId, sprintf(
             'Deleted service "%s" (%s); it had no plans left.',
@@ -267,6 +302,17 @@ final class ServiceController extends Controller
         }
 
         return $counts;
+    }
+
+    /**
+     * @return array<string, mixed>|null one entry from $_FILES
+     */
+    private function file(Request $request): ?array
+    {
+        $files = $request->files();
+        $file = $files['image'] ?? null;
+
+        return is_array($file) ? $file : null;
     }
 
     private function refuse(string $message): Response

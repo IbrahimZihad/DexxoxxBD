@@ -29,6 +29,7 @@ $description = (string) ($service['description'] ?? '');
 $rawColor = (string) ($service['brand_color'] ?? '');
 $brand = preg_match('/^#[0-9a-fA-F]{3,8}$/', $rawColor) === 1 ? $rawColor : '#7c50f2';
 $mark = trim((string) ($service['logo_mark'] ?? '')) !== '' ? trim((string) $service['logo_mark']) : mb_substr($serviceName, 0, 1);
+$serviceImage = media_url((string) ($service['image_path'] ?? ''));
 
 $heroStyle = 'background-image:linear-gradient(140deg,' . $brand . ' 0%,#1c0b47 82%)';
 
@@ -115,6 +116,9 @@ $view->setSection('json_ld', $jsonLd);
                 </div>
 
                 <div class="glass animate-float rounded-card p-6 text-ink">
+                    <?php if ($serviceImage !== ''): ?>
+                        <img src="<?= e($serviceImage) ?>" alt="<?= e($serviceName . ($category === '' ? '' : ' - ' . $category)) ?> brand artwork" width="640" height="360" loading="lazy" decoding="async" class="mb-5 aspect-[16/9] w-full rounded-brand object-cover ring-1 ring-black/5">
+                    <?php endif; ?>
                     <p class="text-xs font-black uppercase tracking-widest text-brand-600">This brand starts at</p>
                     <p class="mt-1 text-4xl font-black tracking-tight"><?= e(taka($priceRange['min'], false)) ?></p>
                     <p class="mt-1 text-sm text-ink-400">

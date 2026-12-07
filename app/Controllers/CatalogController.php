@@ -22,6 +22,25 @@ final class CatalogController extends Controller
     /** Mirrors the whitelist inside Plan::applySort(). */
     private const SORTS = ['popular', 'price_low', 'price_high', 'newest', 'duration', 'longest_value'];
 
+    /**
+     * Old or alternative brand URLs that must resolve to one canonical service
+     * page with a permanent redirect instead of a soft 404.
+     *
+     * @var array<string, string>
+     */
+    private const ALIASES = [
+        'disney' => 'disney-plus',
+        'disney-hotstar' => 'disney-plus',
+        'disney-plus-hotstar' => 'disney-plus',
+        'adobe' => 'adobe-creative-cloud',
+        'adobe-creative-cloud-all-apps' => 'adobe-creative-cloud',
+        'adobe-all-apps' => 'adobe-creative-cloud',
+        'youtube' => 'youtube-premium',
+        'netflix' => 'netflix-premium',
+        'spotify' => 'spotify-premium',
+        'chatgpt' => 'chatgpt-plus',
+    ];
+
     private const PER_PAGE = 12;
 
     public function index(Request $request): Response
@@ -62,6 +81,14 @@ final class CatalogController extends Controller
     {
         $slug = $request->parameter('slug');
         $services = new Service();
+
+        // Keep one public URL per brand. An old slug that still has a live
+        // canonical target gets a 301 so ranking signals are not split.
+        $alias = self::ALIASES[$slug] ?? null;
+        if ($alias !== null && $services->bySlug($alias) !== null) {
+            return Response::redirect(route('service.show', ['slug' => $alias]), 301);
+        }
+
         $service = $services->bySlug($slug);
 
         if ($service === null) {

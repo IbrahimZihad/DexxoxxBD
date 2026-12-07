@@ -83,6 +83,27 @@ if (!function_exists('brand_logo')) {
     }
 }
 
+if (!function_exists('media_url')) {
+    /**
+     * Public URL for an uploaded catalogue image, or an empty string when the
+     * row points at a file that is no longer on disk (deleted by hand, failed
+     * deploy). Callers render their drawn fallback in that case.
+     */
+    function media_url(?string $path): string
+    {
+        $path = ltrim(trim((string) $path), '/');
+
+        if ($path === '' || str_contains($path, '..')) {
+            return '';
+        }
+
+        $file = dirname(__DIR__, 2) . '/public_html/' . $path;
+        $stamp = is_file($file) ? (string) filemtime($file) : '';
+
+        return is_file($file) ? url($path) . ($stamp === '' ? '' : '?v=' . $stamp) : '';
+    }
+}
+
 if (!function_exists('route')) {
     /**
      * @param array<string, scalar> $params

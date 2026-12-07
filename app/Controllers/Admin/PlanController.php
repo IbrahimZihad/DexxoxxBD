@@ -13,6 +13,7 @@ use App\Models\AuditLog;
 use App\Models\OrderItem;
 use App\Models\Plan;
 use App\Models\Service;
+use App\Services\ImageService;
 
 /**
  * The duration tiers a service is sold in (1 / 3 / 6 / 12 months, different seat
@@ -52,8 +53,20 @@ final class PlanController extends Controller
             return $this->refuse($problem);
         }
 
+        $image = (new ImageService())->store($this->file($request), 'plans');
+
+        if ($image['error'] !== '') {
+            return $this->refuse($image['error']);
+        }
+
+        $row = $this->row($data);
+
+        if ($image['path'] !== null) {
+            $row['image_path'] = $image['path'];
+        }
+
         $plans = new Plan();
-        $id = $plans->create($this->row($data));
+        $id = $plans->create($row);
 
         AuditLog::record('plan.created', 'plan', $id, sprintf(
             'Created plan "%s" (%d months) on service #%d for %s.',
@@ -83,7 +96,28 @@ final class PlanController extends Controller
             return $this->refuse($problem);
         }
 
-        $plans->update($planId, $this->row($data));
+        $images = new ImageService();
+        $upload = $images->store($this->file($request), 'plans');
+
+        if ($upload['error'] !== '') {
+            return $this->refuse($upload['error']);
+        }
+
+        $row = $this->row($data);
+        $oldImage = (string) ($plan['image_path'] ?? '');
+        $removeImage = (string) $request->input('remove_image', '') === '1';
+
+        if ($upload['path'] !== null) {
+            $row['image_path'] = $upload['path'];
+        } elseif ($removeImage) {
+            $row['image_path'] = null;
+        }
+
+        $plans->update($planId, $row);
+
+        if (($upload['path'] !== null || $removeImage) && $oldImage !== '') {
+            $images->remove($oldImage);
+        }
 
         AuditLog::record('plan.updated', 'plan', $planId, sprintf(
             'Updated plan "%s" (%d months).',
@@ -137,6 +171,7 @@ final class PlanController extends Controller
         }
 
         $plans->delete($planId);
+        (new ImageService())->remove((string) ($plan['image_path'] ?? ''));
 
         AuditLog::record('plan.deleted', 'plan', $planId, sprintf(
             'Deleted plan "%s"; no order lines referenced it.',
@@ -242,6 +277,17 @@ final class PlanController extends Controller
                 return true;
             }
         ));
+    }
+
+    /**
+     * @return array<string, mixed>|null one entry from $_FILES
+     */
+    private function file(Request $request): ?array
+    {
+        $files = $request->files();
+        $file = $files['image'] ?? null;
+
+        return is_array($file) ? $file : null;
     }
 
     private function refuse(string $message): Response

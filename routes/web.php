@@ -125,6 +125,11 @@ $router->group([
     $router->post('team/{id:\d+}', 'UserController@update', ['name' => 'admin.team.update', 'middleware' => ['owner']]);
     $router->post('team/{id:\d+}/delete', 'UserController@destroy', ['name' => 'admin.team.delete', 'middleware' => ['owner']]);
     $router->get('customers', 'UserController@customers', ['name' => 'admin.customers', 'middleware' => ['owner']]);
+    $router->get('users', 'UserController@users', ['name' => 'admin.users', 'middleware' => ['owner']]);
+    $router->get('users/{id:\d+}', 'UserController@showUser', ['name' => 'admin.user.show', 'middleware' => ['owner']]);
+    $router->post('users/{id:\d+}/status', 'UserController@setStatus', ['name' => 'admin.user.status', 'middleware' => ['owner']]);
+    $router->post('users/{id:\d+}/role', 'UserController@setRole', ['name' => 'admin.user.role', 'middleware' => ['owner']]);
+    $router->post('users/{id:\d+}/delete', 'UserController@destroyUser', ['name' => 'admin.user.delete', 'middleware' => ['owner']]);
     $router->get('audit', 'AuditController@index', ['name' => 'admin.audit', 'middleware' => ['owner']]);
     $router->get('delivery', 'DashboardController@deliveryQueue', ['name' => 'admin.delivery']);
 });

@@ -81,6 +81,35 @@ final class User extends Model
         return $query->paginate($page, $perPage);
     }
 
+    /**
+     * Unified directory: customers, staff and administrators together.
+     *
+     * @param array<string, mixed> $filters
+     * @return array{items: list<array<string, mixed>>, total: int, pages: int, page: int, per_page: int}
+     */
+    public function paginateUsers(array $filters, int $page, int $perPage = 20): array
+    {
+        $query = $this->query()->orderBy(['created_at' => 'desc']);
+
+        $role = (string) ($filters['role'] ?? '');
+        if (in_array($role, ['customer', 'staff', 'admin'], true)) {
+            $query->where('role', $role);
+        }
+
+        $status = (string) ($filters['status'] ?? '');
+        if ($status === 'active') {
+            $query->where('is_active', 1);
+        } elseif ($status === 'inactive') {
+            $query->where('is_active', 0);
+        }
+
+        if (($filters['search'] ?? '') !== '') {
+            $query->search(['name', 'email', 'phone'], (string) $filters['search']);
+        }
+
+        return $query->paginate($page, $perPage);
+    }
+
     /** @return array{customers: int, staff: int, active: int} */
     public function counts(): array
     {

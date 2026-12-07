@@ -11,7 +11,7 @@ final class Service extends Model
     protected string $table = 'services';
 
     protected array $fillable = [
-        'slug', 'name', 'category', 'brand_color', 'logo_mark', 'tagline',
+        'slug', 'name', 'category', 'brand_color', 'logo_mark', 'image_path', 'tagline',
         'description', 'sort_order', 'is_active', 'show_in_home', 'popular',
     ];
 
@@ -23,7 +23,7 @@ final class Service extends Model
      */
     public function catalogue(int $limit = 0, string $category = '', string $search = ''): array
     {
-        $sql = 'select s.id, s.slug, s.name, s.category, s.brand_color, s.logo_mark, s.tagline,
+        $sql = 'select s.id, s.slug, s.name, s.category, s.brand_color, s.logo_mark, s.image_path, s.tagline,
                        s.description, s.show_in_home, s.popular,
                        count(p.id) as plan_count,
                        coalesce(min(p.price), 0) as from_price,

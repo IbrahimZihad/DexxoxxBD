@@ -20,6 +20,7 @@ $brandName = setting('brand.name', 'DexxozzBD');
 $pageTitle = $view->section('title', $brandName . ' - ' . setting('brand.tagline', 'Premium subscriptions, delivered in minutes.'));
 $pageDescription = $view->section('meta_description', setting('meta.description'));
 $canonicalUrl = $view->section('canonical', current_url());
+$robots = $view->section('robots', 'index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1');
 $favicon = brand_logo() !== '' ? brand_logo() : "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E"
     . "%3Crect width='32' height='32' rx='8' fill='%236a31e0'/%3E"
     . "%3Cpath d='M18.6 4 8.4 18.2h5.1L11.6 28 23.2 13.4h-5.6L18.6 4Z' fill='%2322d3ee'/%3E%3C/svg%3E";
@@ -32,6 +33,7 @@ $socialImage = brand_logo();
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= e($pageTitle) ?></title>
     <meta name="description" content="<?= e($pageDescription) ?>">
+    <meta name="robots" content="<?= e($robots) ?>">
     <link rel="canonical" href="<?= e($canonicalUrl) ?>">
     <meta name="csrf-token" content="<?= e(csrf_token()) ?>">
     <meta name="theme-color" content="#6a31e0">
@@ -81,6 +83,7 @@ $socialImage = brand_logo();
     <div data-toast-host aria-live="polite" aria-atomic="false" class="fixed inset-x-0 top-4 z-[9999] flex flex-col items-center gap-2 px-4 pointer-events-none"></div>
 
     <script src="<?= e(asset('js/app.js')) ?>" defer></script>
+    <?= $view->partial('analytics') ?>
     <?php if ($view->hasSection('body_scripts')): ?>
         <script nonce="<?= e($nonce) ?>"><?= $view->section('body_scripts') ?></script>
     <?php endif; ?>

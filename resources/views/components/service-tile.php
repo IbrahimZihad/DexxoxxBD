@@ -20,6 +20,8 @@ $isPopular = (int) ($service['popular'] ?? 0) >= 9;
 
 $rawColor = (string) ($service['brand_color'] ?? '');
 $brand = preg_match('/^#[0-9a-fA-F]{3,8}$/', $rawColor) === 1 ? $rawColor : '#7c50f2';
+$image = media_url((string) ($service['image_path'] ?? ''));
+$imageAlt = $name . ' subscription' . ($category === '' ? '' : ' - ' . $category);
 ?>
 <a href="<?= e($slug === '' ? route('plans') : route('service.show', ['slug' => $slug])) ?>"
    class="reveal hover-lift group relative flex flex-col overflow-hidden rounded-card border border-brand-100 bg-white p-5 shadow-soft"
@@ -30,9 +32,13 @@ $brand = preg_match('/^#[0-9a-fA-F]{3,8}$/', $rawColor) === 1 ? $rawColor : '#7c
         <span class="absolute right-4 top-4 z-10 rounded-pill bg-amber-100 px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-amber-800">Popular</span>
     <?php endif; ?>
 
-    <span class="relative grid h-14 w-14 place-items-center rounded-brand text-xl font-black text-white shadow-pop transition-transform duration-300 group-hover:-translate-y-1" style="background-image:linear-gradient(135deg,<?= e($brand) ?> 0%,<?= e($brand) ?> 40%,#1c0b47 140%)">
-        <?= e($mark) ?>
-    </span>
+    <?php if ($image !== ''): ?>
+        <img src="<?= e($image) ?>" alt="<?= e($imageAlt) ?>" width="112" height="112" loading="lazy" decoding="async" class="relative h-14 w-14 rounded-brand object-cover shadow-pop ring-1 ring-black/5 transition-transform duration-300 group-hover:-translate-y-1">
+    <?php else: ?>
+        <span class="relative grid h-14 w-14 place-items-center rounded-brand text-xl font-black text-white shadow-pop transition-transform duration-300 group-hover:-translate-y-1" style="background-image:linear-gradient(135deg,<?= e($brand) ?> 0%,<?= e($brand) ?> 40%,#1c0b47 140%)">
+            <?= e($mark) ?>
+        </span>
+    <?php endif; ?>
 
     <span class="relative mt-4 block text-base font-bold leading-tight text-ink group-hover:text-brand-700"><?= e($name) ?></span>
 
