@@ -16,17 +16,20 @@ declare(strict_types=1);
  * @var string $whatsappUrl
  */
 $brandName = setting('brand.name', 'DexxozzBD');
-$agentName = setting('whatsapp.agent_name', 'Rafi');
+$agentName = setting('whatsapp.agent_name', 'the order desk');
 $agentRole = setting('whatsapp.agent_role', 'Order desk, ' . $brandName);
-$hours = setting('whatsapp.hours', '9:00 AM - 11:00 PM, every day (Dhaka time)');
-$email = setting('contact.email', 'our support address');
-$address = setting('contact.address', 'Dhaka, Bangladesh');
-$guarantee = setting('trust.guarantee', '7-day replacement on every personal plan');
-$deliveryMinutes = max(1, (int) setting('trust.delivery_minutes', '10'));
+$hours = setting('whatsapp.hours');
+$email = setting('contact.email');
+$address = setting('contact.address');
+$guarantee = setting('trust.guarantee');
+$deliveryMinutes = max(0, (int) setting('trust.delivery_minutes', '0'));
+$deliveryPhrase = $deliveryMinutes > 0
+    ? 'usually inside ' . $deliveryMinutes . ' minutes during opening hours'
+    : 'during opening hours, once a person verifies the payment';
 
 $view->extend('layouts/app');
 $view->setSection('title', 'About ' . $brandName . ' - a small Dhaka desk that sells subscriptions properly');
-$view->setSection('meta_description', $brandName . ' is an independent Bangladeshi reseller of streaming, music, AI and storage subscriptions: hand-verified payments, WhatsApp delivery and a ' . $guarantee . '.');
+$view->setSection('meta_description', $brandName . ' is an independent Bangladeshi reseller of streaming, music, AI and storage subscriptions: hand-verified payments and WhatsApp delivery.');
 $view->setSection('canonical', route('about'));
 
 $chapters = [
@@ -36,7 +39,7 @@ $chapters = [
     ],
     [
         'title' => 'What we actually do all day',
-        'body' => 'We buy the plan, we split the seats, we keep the ledger, we answer the chat. When you pay with bKash, Nagad, Rocket or a bank transfer, a human opens the statement, matches the transaction ID and only then marks the order paid. After that the login is typed out and sent to you on WhatsApp, usually inside ' . $deliveryMinutes . ' minutes. Nothing about that part is automated, which is exactly why it works.',
+        'body' => 'We buy the plan, we split the seats, we keep the ledger, we answer the chat. When you pay with bKash, Nagad, Rocket or a bank transfer, a human opens the statement, matches the transaction ID and only then marks the order paid. After that the login is typed out and sent to you on WhatsApp ' . $deliveryPhrase . '. Nothing about that part is automated, which is exactly why it works.',
     ],
     [
         'title' => 'Why our prices are lower than going direct',
@@ -44,7 +47,7 @@ $chapters = [
     ],
     [
         'title' => 'Where we are honest about the limits',
-        'body' => 'A subscription we resell is still governed by the brand’s own terms, and brands do change prices, regions and seat rules. When that happens we absorb it rather than pass it on mid-term - the seven-day replacement window exists so a change on their side never leaves you holding a dead account. If the idea of buying a seat from anyone other than the brand itself bothers you, we would genuinely rather you found that out now and bought direct.',
+        'body' => 'A subscription we resell is still governed by the brand’s own terms, and brands do change prices, regions and seat rules. When that happens we absorb it rather than pass it on mid-term. Our published replacement and refund policy exists so a change on their side never leaves you holding a dead account without a route to a fix. If the idea of buying a seat from anyone other than the brand itself bothers you, we would genuinely rather you found that out now and bought direct.',
     ],
 ];
 
@@ -66,7 +69,7 @@ $principles = [
             <div class="reveal" data-reveal>
                 <p class="inline-flex items-center gap-2 rounded-pill border border-brand-200 bg-white/80 px-3.5 py-1.5 text-xs font-black uppercase tracking-[0.18em] text-brand-700 shadow-soft">
                     <span class="h-2 w-2 animate-pulse-ring rounded-full bg-emerald-400"></span>
-                    Independent reseller &middot; <?= e($address) ?>
+                    Independent reseller<?php if ($address !== ''): ?> &middot; <?= e($address) ?><?php endif; ?>
                 </p>
 
                 <h1 class="mt-5 text-4xl font-black leading-[1.05] tracking-tight md:text-6xl">
@@ -144,7 +147,7 @@ $principles = [
                     </svg>
 
                     <p class="mt-4 text-center text-xs font-semibold text-ink-400">
-                        <?= e($agentName) ?> &middot; <?= e($agentRole) ?> &middot; <?= e($hours) ?>
+                        <?= e($agentName) ?> &middot; <?= e($agentRole) ?><?php if ($hours !== ''): ?> &middot; <?= e($hours) ?><?php endif; ?>
                     </p>
                 </div>
 
@@ -289,8 +292,9 @@ $principles = [
                 <div>
                     <h2 class="text-2xl font-black tracking-tight md:text-3xl">Ask us anything - the same person answers on WhatsApp and by email.</h2>
                     <p class="mt-3 text-sm leading-relaxed text-white/80">
-                        Open <?= e($hours) ?>. Email goes to <?= e($email) ?> and is read once a day between
-                        chats. If you are deciding between two tiers, message us the number of people and what
+                        <?php if ($hours !== ''): ?>Open <?= e($hours) ?>. <?php endif; ?>
+                        <?php if ($email !== ''): ?>Email goes to <?= e($email) ?> and is read between chats. <?php endif; ?>
+                        If you are deciding between two tiers, message us the number of people and what
                         you watch - we will tell you the cheaper one.
                     </p>
                 </div>
@@ -299,9 +303,11 @@ $principles = [
                         <span class="animate-shimmer absolute inset-0 bg-gradient-to-r from-white/0 via-brand-100/70 to-white/0" aria-hidden="true"></span>
                         <span class="relative">Message <?= e($agentName) ?></span>
                     </a>
-                    <a href="mailto:<?= e($email) ?>" class="rounded-brand border-2 border-white/40 px-6 py-3 text-center text-sm font-bold text-white transition-colors duration-200 hover:bg-white/10">
-                        Email <?= e($email) ?>
-                    </a>
+                    <?php if ($email !== ''): ?>
+                        <a href="mailto:<?= e($email) ?>" class="rounded-brand border-2 border-white/40 px-6 py-3 text-center text-sm font-bold text-white transition-colors duration-200 hover:bg-white/10">
+                            Email <?= e($email) ?>
+                        </a>
+                    <?php endif; ?>
                     <a href="<?= e(route('contact')) ?>" class="text-center text-xs font-semibold text-white/70 underline decoration-white/40 underline-offset-4 hover:text-white">
                         Or use the contact form
                     </a>

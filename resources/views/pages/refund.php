@@ -10,25 +10,31 @@ declare(strict_types=1);
  */
 $brandName = setting('brand.name', 'DexxozzBD');
 $agentName = setting('whatsapp.agent_name', 'the order desk');
-$hours = setting('whatsapp.hours', '9:00 AM - 11:00 PM, every day (Dhaka time)');
-$email = setting('contact.email', 'our support address');
+$hours = setting('whatsapp.hours');
+$email = setting('contact.email');
 $phone = setting('contact.phone');
-$guarantee = setting('trust.guarantee', '7-day replacement on every personal plan');
-$deliveryMinutes = max(1, (int) setting('trust.delivery_minutes', '10'));
+$guarantee = setting('trust.guarantee', 'the replacement and refund policy published on this site');
+$deliveryMinutes = max(0, (int) setting('trust.delivery_minutes', '0'));
 $holdMinutes = max(5, (int) setting('order.pending_hold_minutes', '90'));
-$replacementDays = 7;
-$refundWorkingDays = 3;
+$replacementDays = max(0, (int) setting('trust.replacement_days', '0'));
+$refundWorkingDays = max(0, (int) setting('trust.refund_days', '0'));
+
+$hoursPhrase = $hours !== '' ? $hours : 'our opening hours';
+$windowPhrase = $replacementDays > 0 ? 'within ' . $replacementDays . ' days' : 'under our published policy';
+$refundPhrase = $refundWorkingDays > 0
+    ? 'within ' . $refundWorkingDays . ' days of us agreeing'
+    : 'as soon as the claim is approved';
 
 $view->extend('layouts/app');
 $view->setSection('title', 'Refund and replacement policy - ' . $brandName);
-$view->setSection('meta_description', $brandName . ': full refund before delivery, ' . $replacementDays . '-day replacement window after it, pro-rata refund for unusable unused days, and a plain list of what we do not refund.');
+$view->setSection('meta_description', $brandName . ': full refund before delivery, a replacement window after it, pro-rata refund for unusable unused days, and a plain list of what we do not refund.');
 $view->setSection('canonical', route('refund'));
 
 $sections = [
     ['id' => 'short', 'title' => '1. The short version'],
     ['id' => 'before', 'title' => '2. Before delivery'],
     ['id' => 'after', 'title' => '3. After delivery'],
-    ['id' => 'replace', 'title' => '4. The ' . $replacementDays . '-day replacement window'],
+    ['id' => 'replace', 'title' => '4. The replacement window'],
     ['id' => 'fault', 'title' => '5. Whose fault counts'],
     ['id' => 'money', 'title' => '6. How the money comes back'],
     ['id' => 'claim', 'title' => '7. Making a claim'],
@@ -85,7 +91,7 @@ $sections = [
                 <p class="mt-1.5 text-sm leading-relaxed text-ink-400">Or ask us to keep going. Your choice, no forms.</p>
             </div>
             <div class="rounded-card border-2 border-brand-200 bg-brand-50/70 p-6">
-                <p class="text-xs font-black uppercase tracking-[0.18em] text-brand-700">Delivered, broke within <?= e((string) $replacementDays) ?> days</p>
+                <p class="text-xs font-black uppercase tracking-[0.18em] text-brand-700">Delivered, broke <?= e($windowPhrase) ?></p>
                 <p class="mt-2 text-2xl font-black tracking-tight text-ink">Replaced free</p>
                 <p class="mt-1.5 text-sm leading-relaxed text-ink-400">New seat, same term, remaining days carried over.</p>
             </div>
@@ -116,7 +122,7 @@ $sections = [
                         refund to the number it came from, usually within the same conversation.
                     </p>
                     <p>
-                        Delivery is only possible inside the opening hours (<?= e($hours) ?>). If you paid at 1 AM,
+                        Delivery is only possible inside the opening hours (<?= e($hoursPhrase) ?>). If you paid at 1 AM,
                         “not yet delivered” means “the desk is asleep”, not “we took your money”.
                     </p>
                 </div>
@@ -148,9 +154,8 @@ $sections = [
                 <div class="mt-4 space-y-3 text-sm leading-relaxed text-ink-400">
                     <p>
                         <strong class="font-bold text-ink"><?= e($guarantee) ?></strong>. If a personal seat stops
-                        working within <?= e((string) $replacementDays) ?> days of delivery and it was not caused by
-                        your usage, you get a working seat - same plan, remaining term carried over - not a coupon and
-                        not a debate.
+                        working <?= e($windowPhrase) ?> and it was not caused by your usage, you get a working seat -
+                        same plan, remaining term carried over - not a coupon and not a debate.
                     </p>
                     <p>
                         What we cover under the window: the account gets locked or reset by the brand, the email is
@@ -200,9 +205,8 @@ $sections = [
                     <p>
                         Approved refunds go back <strong class="font-bold text-ink">to the number or account the money
                         came from</strong> - never to a different one, because forwarding a refund is how a stolen
-                        wallet gets laundered through a shop. Expect it within <?= e((string) $refundWorkingDays) ?> days
-                        of us agreeing, and usually the same day during opening hours
-                        (<?= e($hours) ?>).
+                        wallet gets laundered through a shop. Expect it <?= e($refundPhrase) ?>, and usually the same
+                        day during opening hours (<?= e($hoursPhrase) ?>).
                     </p>
                     <ul class="space-y-2">
                         <li class="flex gap-2"><span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-brand-400"></span><span>bKash, Nagad and Rocket refunds are sent from the same merchant number you paid; the credit appears as a wallet transaction you can check.</span></li>
@@ -217,7 +221,7 @@ $sections = [
                 <h2 class="text-xl font-black tracking-tight text-ink md:text-2xl"><?= e($sections[6]['title']) ?></h2>
                 <ol class="mt-4 space-y-4">
                     <?php foreach ([
-                        ['Message the desk', 'WhatsApp is fastest during ' . $hours . '; the contact form or ' . $email . ' work any time.'],
+                        ['Message the desk', 'The contact form works any time' . ($email !== '' ? '; email ' . $email . ' also reaches us' : '') . '.'],
                         ['Give the order number', 'The code in your confirmation and in your account. It is how we find the payment in seconds.'],
                         ['Say what is wrong', 'Login failing, seat removed, region block, email reclaimed - one line is enough. A screenshot of the app error helps, and “it stopped working on the 3rd” helps more than a angry paragraph.'],
                         ['Let us check the ledger', 'We look at the plan, the brand account and our own statement, then tell you which of three things happens: replaced, refunded, or explained.'],
@@ -276,14 +280,14 @@ $sections = [
                 <div>
                     <h2 class="text-2xl font-black tracking-tight">Need to claim something right now?</h2>
                     <p class="mt-2 text-sm leading-relaxed text-white/80">
-                        Send the order number and one line about what happened. Average first reply inside the opening
-                        hours is well under the <?= e((string) $deliveryMinutes) ?>-minute delivery target we hold
-                        ourselves to.
+                        Send the order number and one line about what happened. We reply during
+                        <?= e($hoursPhrase) ?><?php if ($deliveryMinutes > 0): ?>, with a delivery target of about
+                        <?= e((string) $deliveryMinutes) ?> minutes after a payment is verified<?php endif; ?>.
                     </p>
                     <p class="mt-2 text-xs text-white/65">
                         Read with the <a href="<?= e(route('terms')) ?>" class="font-bold underline decoration-white/40 underline-offset-4 hover:text-white">terms of service</a>
                         and the <a href="<?= e(route('privacy')) ?>" class="font-bold underline decoration-white/40 underline-offset-4 hover:text-white">privacy policy</a>.
-                        <?php if ($phone !== ''): ?> Phone: <?= e($phone) ?>. <?php endif; ?>Email: <?= e($email) ?>.
+                        <?php if ($phone !== ''): ?> Phone: <?= e($phone) ?>. <?php endif; ?><?php if ($email !== ''): ?>Email: <?= e($email) ?>.<?php endif; ?>
                     </p>
                 </div>
                 <div class="flex flex-col gap-3">

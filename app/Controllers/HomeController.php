@@ -27,6 +27,7 @@ final class HomeController extends Controller
 
         $catalogue = $services->catalogue();
         $featured = $plans->featured(8);
+        $planTotal = $plans->browse([], 1, 1)['total'];
 
         return $this->view('pages.home', [
             'services' => array_slice($catalogue, 0, 8),
@@ -35,47 +36,62 @@ final class HomeController extends Controller
             'faqs' => (new Faq())->published('', 6),
             'bestSellers' => (new Order())->bestSellers(4),
             'priceRange' => $plans->priceRange(),
-            'stats' => $this->stats($catalogue, $plans->browse([], 1, 1)['total']),
-            'rating' => Settings::get('trust.rating', '4.8'),
+            'stats' => $this->stats($catalogue, $planTotal),
+            'planTotal' => $planTotal,
+            'rating' => Settings::get('trust.rating', ''),
             'jsonLd' => $this->jsonLd($featured),
         ]);
     }
 
     /**
      * Counters are integers because app.js renders decimals with two places, and
-     * "12,400+" reads better on a hero strip than "12,400.00".
+     * "1,240+" reads better on a hero strip than "1,240.00". A zero counter is
+     * omitted rather than presented as social proof.
      *
      * @param list<array<string, mixed>> $catalogue
      * @return list<array<string, mixed>>
      */
     private function stats(array $catalogue, int $planTotal): array
     {
-        return [
-            [
+        $stats = [];
+
+        // Social-proof counters appear only when the owner has supplied a real
+        // figure. A zero is not displayed as "0+" on the storefront.
+        $orders = Settings::int('trust.orders_delivered', 0);
+        if ($orders > 0) {
+            $stats[] = [
                 'label' => 'Orders delivered',
-                'to' => Settings::int('trust.orders_delivered', 0),
+                'to' => $orders,
                 'suffix' => '+',
-                'note' => 'across all 64 districts',
-            ],
-            [
+                'note' => 'across Bangladesh',
+            ];
+        }
+
+        $delivery = Settings::int('trust.delivery_minutes', 0);
+        if ($delivery > 0) {
+            $stats[] = [
                 'label' => 'Average delivery',
-                'to' => max(1, Settings::int('trust.delivery_minutes', 10)),
+                'to' => $delivery,
                 'suffix' => ' min',
-                'note' => '9 AM to 11 PM, every day',
-            ],
-            [
-                'label' => 'Brands on the shelf',
-                'to' => count($catalogue),
-                'suffix' => '',
-                'note' => 'streaming, music, AI and design',
-            ],
-            [
-                'label' => 'Plans ready to buy',
-                'to' => $planTotal,
-                'suffix' => '',
-                'note' => 'in 1, 3, 6 and 12-month tiers',
-            ],
+                'note' => 'during opening hours',
+            ];
+        }
+
+        $stats[] = [
+            'label' => 'Brands on the shelf',
+            'to' => count($catalogue),
+            'suffix' => '',
+            'note' => 'streaming, music, AI and design',
         ];
+
+        $stats[] = [
+            'label' => 'Plans ready to buy',
+            'to' => $planTotal,
+            'suffix' => '',
+            'note' => 'in 1, 3, 6 and 12-month tiers',
+        ];
+
+        return $stats;
     }
 
     /**
@@ -118,25 +134,40 @@ final class HomeController extends Controller
             ];
         }
 
+        $organization = [
+            '@type' => 'Organization',
+            '@id' => route('home') . '#organization',
+            'name' => $brand,
+            'url' => route('home'),
+            'description' => Settings::get('meta.description'),
+            'slogan' => Settings::get('brand.tagline'),
+            'areaServed' => 'BD',
+            'paymentAccepted' => 'bKash, Nagad, Rocket, Bank transfer, Card',
+        ];
+
+        // Never emit empty schema properties: Google reads them as a claim that
+        // the shop has no contact details.
+        $email = trim(Settings::get('contact.email'));
+        if ($email !== '') {
+            $organization['email'] = $email;
+        }
+
+        $phone = trim(Settings::get('contact.phone'));
+        if ($phone !== '') {
+            $organization['telephone'] = $phone;
+        }
+
+        $address = trim(Settings::get('contact.address'));
+        if ($address !== '') {
+            $organization['address'] = [
+                '@type' => 'PostalAddress',
+                'streetAddress' => $address,
+                'addressCountry' => 'BD',
+            ];
+        }
+
         $graph = [
-            [
-                '@type' => 'Organization',
-                '@id' => route('home') . '#organization',
-                'name' => $brand,
-                'url' => route('home'),
-                'description' => Settings::get('meta.description'),
-                'slogan' => Settings::get('brand.tagline'),
-                'email' => Settings::get('contact.email'),
-                'telephone' => Settings::get('contact.phone'),
-                'address' => [
-                    '@type' => 'PostalAddress',
-                    'addressLocality' => 'Dhaka',
-                    'addressCountry' => 'BD',
-                    'streetAddress' => Settings::get('contact.address'),
-                ],
-                'areaServed' => 'BD',
-                'paymentAccepted' => 'bKash, Nagad, Rocket, Bank transfer, Card',
-            ],
+            $organization,
             [
                 '@type' => 'ItemList',
                 'name' => $brand . ' popular subscription plans',

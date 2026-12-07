@@ -106,16 +106,20 @@ $view->setSection('canonical', route('cart'));
                                 <span class="mt-0.5 text-accent-500" aria-hidden="true">&#10003;</span>
                                 Nothing is marked paid until a person checks their wallet statement.
                             </li>
-                            <li class="flex gap-2">
-                                <span class="mt-0.5 text-accent-500" aria-hidden="true">&#10003;</span>
-                                <?= e(setting('trust.guarantee', '7-day replacement on every personal plan')) ?>.
-                            </li>
+                            <?php $cartGuarantee = setting('trust.guarantee'); ?>
+                            <?php if ($cartGuarantee !== ''): ?>
+                                <li class="flex gap-2">
+                                    <span class="mt-0.5 text-accent-500" aria-hidden="true">&#10003;</span>
+                                    <?= e($cartGuarantee) ?>.
+                                </li>
+                            <?php endif; ?>
                         </ul>
 
+                        <?php $cartHours = setting('whatsapp.hours'); ?>
                         <p class="text-[11px] leading-relaxed text-ink-400">
                             Need help picking a tier?
-                            <a href="<?= e(wa_link('Which plan suits me best?')) ?>" target="_blank" rel="noopener" class="font-bold text-brand-700 underline decoration-accent-400 decoration-2 underline-offset-4">Ask us on WhatsApp</a>
-                            - we answer <?= e(setting('whatsapp.hours', 'every day')) ?>.
+                            <a href="<?= e(wa_link('Which plan suits me best?')) ?>" target="_blank" rel="noopener" class="font-bold text-brand-700 underline decoration-accent-400 decoration-2 underline-offset-4">Ask us on WhatsApp</a><?php if ($cartHours !== ''): ?>
+                            - we answer <?= e($cartHours) ?>.<?php else: ?>.<?php endif; ?>
                         </p>
                     </div>
                 </div>

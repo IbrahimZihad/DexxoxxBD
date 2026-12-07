@@ -126,13 +126,17 @@ $view->setSection('json_ld', $jsonLd);
                     </p>
 
                     <ul class="mt-5 space-y-2.5 border-t border-brand-100 pt-5 text-sm">
+                        <?php $serviceGuarantee = setting('trust.guarantee'); ?>
+                        <?php if ($serviceGuarantee !== ''): ?>
+                            <li class="flex items-start gap-2">
+                                <svg class="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m5 13 4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                                <?= e($serviceGuarantee) ?>
+                            </li>
+                        <?php endif; ?>
                         <li class="flex items-start gap-2">
                             <svg class="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m5 13 4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                            <?= e(setting('trust.guarantee', '7-day replacement on every personal plan')) ?>
-                        </li>
-                        <li class="flex items-start gap-2">
-                            <svg class="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m5 13 4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                            Delivered in about <?= e(setting('trust.delivery_minutes', '10')) ?> minutes on WhatsApp
+                            <?php $serviceDelivery = max(0, (int) setting('trust.delivery_minutes', '0')); ?>
+                            <?= $serviceDelivery > 0 ? 'Delivered in about ' . e((string) $serviceDelivery) . ' minutes on WhatsApp' : 'Delivered on WhatsApp during opening hours' ?>
                         </li>
                         <li class="flex items-start gap-2">
                             <svg class="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m5 13 4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -288,14 +292,14 @@ $view->setSection('json_ld', $jsonLd);
                         </li>
                         <li class="flex gap-3">
                             <span class="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-brand-600 text-xs font-black text-white">3</span>
-                            <span>A human matches the reference and sends the credentials, usually inside
-                                <?= e(setting('trust.delivery_minutes', '10')) ?> minutes during open hours.</span>
+                            <span>A human matches the reference and sends the credentials
+                                <?php if ($serviceDelivery > 0): ?>usually inside <?= e((string) $serviceDelivery) ?> minutes<?php else: ?>during opening hours<?php endif; ?>.</span>
                         </li>
                         <li class="flex gap-3">
                             <span class="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-brand-600 text-xs font-black text-white">4</span>
                             <span>Something stops working? Unpaid orders hold for
-                                <?= e(setting('order.pending_hold_minutes', '90')) ?> minutes, and
-                                <?= e(setting('trust.guarantee')) ?> covers the plan itself.</span>
+                                <?= e(setting('order.pending_hold_minutes', '90')) ?> minutes<?php if ($serviceGuarantee !== ''): ?>, and
+                                <?= e($serviceGuarantee) ?> covers the plan itself<?php else: ?>; the refund policy explains what is covered<?php endif; ?>.</span>
                         </li>
                     </ol>
 

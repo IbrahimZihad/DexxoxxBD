@@ -15,11 +15,15 @@ declare(strict_types=1);
  * @var list<array<string, mixed>> $bestSellers
  * @var array{min: float, max: float} $priceRange
  * @var list<array<string, mixed>> $stats
+ * @var int $planTotal
  * @var string $rating
  * @var string $jsonLd
  */
 $brandName = setting('brand.name', 'DexxozzBD');
 $shareNames = array_slice(array_map(static fn (array $row): string => (string) $row['name'], $services), 0, 3);
+$ratingValue = (float) $rating;
+$showRating = $rating !== '' && $ratingValue > 0;
+$guarantee = setting('trust.guarantee');
 
 $view->extend('layouts/app');
 $view->setSection('title', $brandName . ' - ' . ($shareNames === [] ? 'Premium subscriptions' : implode(', ', $shareNames) . ' plans') . ' in Bangladesh');
@@ -71,20 +75,24 @@ $steps = [
                 </div>
 
                 <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm">
-                    <span class="flex items-center gap-2 font-semibold text-ink">
-                        <span class="flex" aria-hidden="true">
-                            <?php for ($star = 1; $star <= 5; $star++): ?>
-                                <svg class="h-4 w-4 <?= e($star <= (int) round((float) $rating) ? 'text-amber-400' : 'text-brand-200') ?>" viewBox="0 0 24 24" fill="currentColor"><path d="m12 2 2.9 6.3 6.9.7-5.1 4.6 1.4 6.8L12 17l-6 3.4 1.4-6.8L3 9l6.9-.7L12 2Z"/></svg>
-                            <?php endfor; ?>
+                    <?php if ($showRating): ?>
+                        <span class="flex items-center gap-2 font-semibold text-ink">
+                            <span class="flex" aria-hidden="true">
+                                <?php for ($star = 1; $star <= 5; $star++): ?>
+                                    <svg class="h-4 w-4 <?= e($star <= (int) round($ratingValue) ? 'text-amber-400' : 'text-brand-200') ?>" viewBox="0 0 24 24" fill="currentColor"><path d="m12 2 2.9 6.3 6.9.7-5.1 4.6 1.4 6.8L12 17l-6 3.4 1.4-6.8L3 9l6.9-.7L12 2Z"/></svg>
+                                <?php endfor; ?>
+                            </span>
+                            <?= e($rating) ?>/5 from real customers
                         </span>
-                        <?= e($rating) ?>/5 from real customers
-                    </span>
-                    <span class="flex items-center gap-2 font-semibold text-emerald-700">
-                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                            <path d="m5 13 4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/>
-                        </svg>
-                        <?= e(setting('trust.guarantee')) ?>
-                    </span>
+                    <?php endif; ?>
+                    <?php if ($guarantee !== ''): ?>
+                        <span class="flex items-center gap-2 font-semibold text-emerald-700">
+                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                <path d="m5 13 4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                            <?= e($guarantee) ?>
+                        </span>
+                    <?php endif; ?>
                 </div>
             </div>
 
@@ -192,7 +200,7 @@ $steps = [
 
                 <p class="mt-10 text-center">
                     <a href="<?= e(route('plans')) ?>" class="inline-flex items-center gap-2 rounded-brand bg-ink px-6 py-3 text-sm font-bold text-white transition-colors duration-200 hover:bg-brand-700">
-                        See all <?= e((string) $stats[3]['to']) ?> plans
+                        See all <?= e((string) $planTotal) ?> plans
                     </a>
                 </p>
             </div>
@@ -222,7 +230,7 @@ $steps = [
             <div class="mx-auto max-w-7xl px-4 lg:px-6">
                 <?= $view->component('section-heading', [
                     'eyebrow' => 'What customers say',
-                    'title' => 'Rated ' . $rating . '/5 by people who already paid',
+                    'title' => $showRating ? 'Rated ' . $rating . '/5 by people who already paid' : 'What customers say',
                     'subtitle' => 'Quotes from delivered orders - the whole point of buying from a human.',
                 ]) ?>
             </div>

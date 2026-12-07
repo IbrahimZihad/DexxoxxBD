@@ -294,7 +294,9 @@ if (!function_exists('wa_link')) {
         $number = preg_replace('/\D+/', '', setting('whatsapp.number')) ?? '';
 
         if ($number === '') {
-            return 'https://wa.me/';
+            // No WhatsApp number configured: send the visitor to the contact
+            // page rather than a broken wa.me link with an empty recipient.
+            return url('contact');
         }
 
         $message = $message === '' ? setting('whatsapp.default_message') : $message;

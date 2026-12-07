@@ -14,16 +14,22 @@ declare(strict_types=1);
  */
 $brandName = setting('brand.name', 'DexxozzBD');
 $agentName = setting('whatsapp.agent_name', 'the order desk');
-$hours = setting('whatsapp.hours', '9:00 AM - 11:00 PM, every day (Dhaka time)');
-$guarantee = setting('trust.guarantee', '7-day replacement on every personal plan');
-$deliveryMinutes = max(1, (int) setting('trust.delivery_minutes', '10'));
+$hours = setting('whatsapp.hours');
+$guarantee = setting('trust.guarantee');
+$deliveryMinutes = max(0, (int) setting('trust.delivery_minutes', '0'));
 $holdMinutes = max(5, (int) setting('order.pending_hold_minutes', '90'));
 $guestCheckout = setting_bool('checkout.allow_guest');
-$email = setting('contact.email', 'our support address');
+$email = setting('contact.email');
+
+$hoursPhrase = $hours !== '' ? $hours : 'opening hours';
+$deliveryPhrase = $deliveryMinutes > 0 ? 'about ' . $deliveryMinutes . ' minutes' : 'during opening hours';
+$guaranteeLine = $guarantee !== ''
+    ? $guarantee . ', with no argument if the account stops working.'
+    : 'Replacement and refund according to our published policy if the account stops working.';
 
 $view->extend('layouts/app');
 $view->setSection('title', 'How it works - ' . $brandName . ' in four steps');
-$view->setSection('meta_description', 'Pick a plan, send the money by bKash, Nagad, Rocket, card or bank, a human verifies it, and your login arrives on WhatsApp in about ' . $deliveryMinutes . ' minutes.');
+$view->setSection('meta_description', 'Pick a plan, send the money by bKash, Nagad, Rocket, card or bank, a human verifies it, and your login arrives on WhatsApp during opening hours.');
 $view->setSection('canonical', route('how'));
 
 $steps = [
@@ -56,7 +62,7 @@ $steps = [
         'kicker' => 'This is the slow, careful step',
         'body' => 'Whoever is on the desk opens our statement, finds your transaction ID, checks the amount and the number it came from, and only then marks the order paid. If it does not match, we message you on WhatsApp before touching anything - we never mark a payment paid on trust.',
         'points' => [
-            'Verification happens inside the opening hours, typically in ' . $deliveryMinutes . ' minutes.',
+            'Verification happens inside ' . $hoursPhrase . ($deliveryMinutes > 0 ? ', typically in ' . $deliveryMinutes . ' minutes.' : '.'),
             'A mismatch gets a message, not a silent cancellation.',
             'Payments are recorded with the ID you gave us, so a dispute has a paper trail.',
         ],
@@ -70,7 +76,7 @@ $steps = [
         'points' => [
             'No courier, no waiting room, no ticket number.',
             'Keep the WhatsApp thread - it is your proof of delivery.',
-            $guarantee . ', no argument if the account stops working.',
+            $guaranteeLine,
         ],
         'icon' => 'chat',
         'link' => ['route' => 'account', 'label' => 'Your orders'],
@@ -98,7 +104,7 @@ $icons = [
                     Four steps, one human
                 </p>
                 <h1 class="mt-4 text-4xl font-black leading-[1.05] tracking-tight md:text-6xl">
-                    <span class="animate-gradient text-gradient">From “I want that plan” to logged in, in about <?= e((string) $deliveryMinutes) ?> minutes.</span>
+                    <span class="animate-gradient text-gradient">From “I want that plan” to logged in, <?= e($deliveryPhrase) ?>.</span>
                 </h1>
                 <p class="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-ink-400">
                     <?= $brandName ?> runs on hand-built checks, not automation: you pay from your own bKash or
@@ -113,12 +119,14 @@ $icons = [
                             <path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/>
                         </svg>
                     </a>
-                    <span class="inline-flex items-center gap-2 rounded-brand border-2 border-emerald-200 bg-emerald-50 px-5 py-3 text-sm font-bold text-emerald-800">
-                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-                            <path d="m5 13 4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/>
-                        </svg>
-                        <?= e($guarantee) ?>
-                    </span>
+                    <?php if ($guarantee !== ''): ?>
+                        <span class="inline-flex items-center gap-2 rounded-brand border-2 border-emerald-200 bg-emerald-50 px-5 py-3 text-sm font-bold text-emerald-800">
+                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                                <path d="m5 13 4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                            <?= e($guarantee) ?>
+                        </span>
+                    <?php endif; ?>
                 </div>
             </div>
         </div>
@@ -259,11 +267,11 @@ $icons = [
     <section class="mx-auto max-w-7xl px-4 py-16 lg:px-6">
         <div class="grid gap-5 md:grid-cols-3">
             <div class="reveal rounded-card border border-brand-100 bg-brand-50/50 p-6" data-reveal>
-                <p class="text-3xl font-black tracking-tight text-brand-700"><?= e((string) $deliveryMinutes) ?> min</p>
-                <h3 class="mt-1 text-sm font-black text-ink">Average delivery, during opening hours</h3>
+                <p class="text-3xl font-black tracking-tight text-brand-700"><?= e($deliveryMinutes > 0 ? $deliveryMinutes . ' min' : 'By hand') ?></p>
+                <h3 class="mt-1 text-sm font-black text-ink">Delivery, during opening hours</h3>
                 <p class="mt-2 text-xs leading-relaxed text-ink-400">
                     Measured from the moment a payment matches our statement, not from when you send it.
-                    Outside <?= e($hours) ?> the clock simply waits with us.
+                    Outside <?= e($hoursPhrase) ?> the clock simply waits with us.
                 </p>
             </div>
             <div class="reveal rounded-card border border-amber-200 bg-amber-50/60 p-6" data-reveal style="--reveal-delay:90ms">
@@ -294,7 +302,7 @@ $icons = [
                 <h2 class="text-2xl font-black tracking-tight">Something not matching up?</h2>
                 <p class="mt-2 text-sm leading-relaxed text-white/80">
                     Short payment, wrong TrxID, an account that stopped working after two days - send the order
-                    number and <?= e($agentName) ?> sorts it out. Open <?= e($hours) ?>; anything outside those
+                    number and <?= e($agentName) ?> sorts it out. Open <?= e($hoursPhrase) ?>; anything outside those
                     hours is first in line when the desk opens.
                 </p>
                 <p class="mt-3 text-xs text-white/65">

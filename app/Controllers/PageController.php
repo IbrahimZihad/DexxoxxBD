@@ -39,7 +39,7 @@ final class PageController extends Controller
             'prefillPhone' => (string) ($user['phone'] ?? ''),
             'whatsappUrl' => wa_link(),
             'hours' => setting('whatsapp.hours'),
-            'deliveryMinutes' => max(1, Settings::int('trust.delivery_minutes', 10)),
+            'deliveryMinutes' => max(0, Settings::int('trust.delivery_minutes', 0)),
             'holdMinutes' => max(5, Settings::int('order.pending_hold_minutes', 90)),
         ]);
     }
@@ -118,7 +118,7 @@ final class PageController extends Controller
             'total' => count($rows),
             'search' => $search,
             'whatsappUrl' => wa_link('Hi ' . setting('brand.name', 'DexxozzBD') . ', I have a question about ordering.'),
-            'deliveryMinutes' => max(1, Settings::int('trust.delivery_minutes', 10)),
+            'deliveryMinutes' => max(0, Settings::int('trust.delivery_minutes', 0)),
             'jsonLd' => $this->faqJsonLd($groups),
         ]);
     }
@@ -130,7 +130,9 @@ final class PageController extends Controller
 
         return $this->view('pages.about', [
             'stats' => $this->aboutStats(count($services->catalogue()), $plans->countAll()),
-            'testimonials' => (new Testimonial())->published(3),
+            // Offset so the About page quotes different customers from the
+            // homepage marquee instead of repeating the same three cards.
+            'testimonials' => (new Testimonial())->published(3, 3),
             'note' => setting('footer.note'),
             'whatsappUrl' => wa_link('Hi ' . setting('brand.name', 'DexxozzBD') . ', I have a question about how you work.'),
         ]);
@@ -364,32 +366,43 @@ final class PageController extends Controller
      */
     private function aboutStats(int $serviceCount, int $planCount): array
     {
-        return [
-            [
+        $stats = [];
+
+        $orders = Settings::int('trust.orders_delivered', 0);
+        if ($orders > 0) {
+            $stats[] = [
                 'label' => 'Orders delivered',
-                'to' => max(1, Settings::int('trust.orders_delivered', 0)),
+                'to' => $orders,
                 'suffix' => '+',
                 'note' => 'paid by hand, verified by hand',
-            ],
-            [
+            ];
+        }
+
+        $delivery = Settings::int('trust.delivery_minutes', 0);
+        if ($delivery > 0) {
+            $stats[] = [
                 'label' => 'Minutes to deliver',
-                'to' => max(1, Settings::int('trust.delivery_minutes', 10)),
+                'to' => $delivery,
                 'suffix' => ' min',
                 'note' => 'average, during opening hours',
-            ],
-            [
-                'label' => 'Brands listed',
-                'to' => $serviceCount,
-                'suffix' => '',
-                'note' => 'streaming, music, AI, design and storage',
-            ],
-            [
-                'label' => 'Plans on sale',
-                'to' => $planCount,
-                'suffix' => '',
-                'note' => 'in 1, 3, 6 and 12-month tiers',
-            ],
+            ];
+        }
+
+        $stats[] = [
+            'label' => 'Brands listed',
+            'to' => $serviceCount,
+            'suffix' => '',
+            'note' => 'streaming, music, AI, design and storage',
         ];
+
+        $stats[] = [
+            'label' => 'Plans on sale',
+            'to' => $planCount,
+            'suffix' => '',
+            'note' => 'in 1, 3, 6 and 12-month tiers',
+        ];
+
+        return $stats;
     }
 
     /** An inline style must never carry anything but a hex colour. */

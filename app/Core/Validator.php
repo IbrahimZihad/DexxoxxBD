@@ -94,7 +94,7 @@ final class Validator
                 $digits = preg_replace('/[\s()-]/', '', $string) ?? '';
 
                 if (preg_match('/^(?:\+?88)?01[3-9]\d{8}$/', $digits) !== 1) {
-                    return $this->fail($field, 'Enter a valid Bangladeshi mobile number, e.g. 01712-345678.');
+                    return $this->fail($field, 'Enter a valid Bangladeshi mobile number, for example 01XXXXXXXXX.');
                 }
 
                 $this->data[$field] = $digits;

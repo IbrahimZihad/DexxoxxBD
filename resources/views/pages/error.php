@@ -26,8 +26,8 @@ declare(strict_types=1);
  * @var array<string, mixed>|null $incident
  */
 $brandName = setting('brand.name', 'DexxozzBD');
-$hours = setting('whatsapp.hours', '9:00 AM - 11:00 PM, every day (Dhaka time)');
-$email = setting('contact.email', 'our support address');
+$hours = setting('whatsapp.hours');
+$email = setting('contact.email');
 
 $status = (int) ($status ?? 500);
 $title = (string) ($title ?? 'Something went wrong');
@@ -168,7 +168,7 @@ $links = [
                     <h2 class="text-lg font-black tracking-tight">Mid-order and stuck? The desk can finish it by hand.</h2>
                     <p class="mt-2 text-sm leading-relaxed text-white/70">
                         Send the order number (or the transaction ID if you already paid) on WhatsApp during
-                        <?= e($hours) ?>, or email <?= e($email) ?>. Nothing you paid is lost because a page failed:
+                        <?= e($hours !== '' ? $hours : 'during opening hours') ?><?php if ($email !== ''): ?>, or email <?= e($email) ?><?php endif; ?>. Nothing you paid is lost because a page failed:
                         every payment we can match is delivered or refunded, and the ledger proves it either way.
                     </p>
                 </div>

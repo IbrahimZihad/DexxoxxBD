@@ -14,12 +14,13 @@ final class Testimonial extends Model
     ];
 
     /** @return list<array<string, mixed>> */
-    public function published(int $limit = 6): array
+    public function published(int $limit = 6, int $offset = 0): array
     {
         return $this->query()
             ->where('is_active', 1)
             ->orderBy(['sort_order' => 'asc', 'id' => 'desc'])
             ->limit($limit)
+            ->offset($offset)
             ->get();
     }
 

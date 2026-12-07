@@ -32,7 +32,10 @@ final class SettingController extends Controller
     /** Keys the storefront treats as on/off toggles. */
     private const BOOL_KEYS = ['whatsapp.enabled', 'announcement.active', 'checkout.allow_guest'];
 
-    private const INT_KEYS = ['trust.delivery_minutes', 'trust.orders_delivered', 'order.pending_hold_minutes'];
+    private const INT_KEYS = [
+        'trust.delivery_minutes', 'trust.orders_delivered', 'trust.replacement_days',
+        'trust.refund_days', 'order.pending_hold_minutes',
+    ];
 
     private const DECIMAL_KEYS = ['trust.rating'];
 
@@ -337,6 +340,8 @@ final class SettingController extends Controller
             'trust.delivery_minutes' => 'Delivery promise (minutes)',
             'trust.orders_delivered' => 'Orders delivered',
             'trust.rating' => 'Average rating',
+            'trust.replacement_days' => 'Replacement window (days)',
+            'trust.refund_days' => 'Refund processing time (days)',
         ];
 
         if (isset($overrides[$key])) {

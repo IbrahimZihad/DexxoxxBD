@@ -71,7 +71,7 @@ $view->setSection('canonical', route('track'));
                         'label' => 'Email used at checkout',
                         'type' => 'email',
                         'value' => $email,
-                        'placeholder' => 'you@example.com',
+                        'placeholder' => 'you@yourmail.com',
                         'required' => true,
                         'autocomplete' => 'email',
                     ]) ?>

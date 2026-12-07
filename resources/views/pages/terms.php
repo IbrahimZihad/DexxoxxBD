@@ -11,14 +11,23 @@ declare(strict_types=1);
  */
 $brandName = setting('brand.name', 'DexxozzBD');
 $agentName = setting('whatsapp.agent_name', 'the order desk');
-$hours = setting('whatsapp.hours', '9:00 AM - 11:00 PM, every day (Dhaka time)');
-$email = setting('contact.email', 'our support address');
+$hours = setting('whatsapp.hours');
+$email = setting('contact.email');
 $phone = setting('contact.phone');
-$address = setting('contact.address', 'Dhaka, Bangladesh');
-$guarantee = setting('trust.guarantee', '7-day replacement on every personal plan');
-$deliveryMinutes = max(1, (int) setting('trust.delivery_minutes', '10'));
+$address = setting('contact.address');
+$guarantee = setting('trust.guarantee', 'the replacement and refund policy published on this site');
+$deliveryMinutes = max(0, (int) setting('trust.delivery_minutes', '0'));
 $holdMinutes = max(5, (int) setting('order.pending_hold_minutes', '90'));
-$replacementDays = 7;
+$replacementDays = max(0, (int) setting('trust.replacement_days', '0'));
+
+$hoursPhrase = $hours !== '' ? $hours : 'our opening hours';
+$deliveryPhrase = $deliveryMinutes > 0
+    ? 'about ' . $deliveryMinutes . ' minutes after payment is verified'
+    : 'during opening hours after payment is verified';
+$windowPhrase = $replacementDays > 0
+    ? 'within the first ' . $replacementDays . ' days after delivery'
+    : 'under the published replacement policy';
+$contactLine = $email !== '' ? 'emailing ' . $email : 'using the contact form';
 
 $view->extend('layouts/app');
 $view->setSection('title', 'Terms of service - ' . $brandName);
@@ -63,8 +72,8 @@ $sections = [
                 </p>
                 <p class="mt-3 text-sm text-ink-400">
                     Key numbers, straight from our own settings: delivery target
-                    <strong class="font-black text-ink"><?= e((string) $deliveryMinutes) ?> minutes</strong> inside
-                    <strong class="font-black text-ink"><?= e($hours) ?></strong>, unpaid orders held
+                    <strong class="font-black text-ink"><?= e($deliveryPhrase) ?></strong> inside
+                    <strong class="font-black text-ink"><?= e($hoursPhrase) ?></strong>, unpaid orders held
                     <strong class="font-black text-ink"><?= e((string) $holdMinutes) ?> minutes</strong>,
                     <strong class="font-black text-ink"><?= e($guarantee) ?></strong>.
                 </p>
@@ -163,9 +172,9 @@ $sections = [
                     <p>
                         Delivery is a WhatsApp message containing the login details for your seat and, where the
                         brand needs it, the email on the account. Our target inside opening hours
-                        (<?= e($hours) ?>) is about <?= e((string) $deliveryMinutes) ?> minutes after payment is
-                        verified. It is a target, not a guarantee of the minute - a plan that needs the brand’s own
-                        seat invite can take longer, and we tell you when it will.
+                        (<?= e($hoursPhrase) ?>) is <?= e($deliveryPhrase) ?>. It is a target, not a guarantee of
+                        the minute - a plan that needs the brand’s own seat invite can take longer, and we tell you
+                        when it will.
                     </p>
                     <p>
                         An order is <strong class="font-bold text-ink">delivered</strong> when the details reach
@@ -209,10 +218,9 @@ $sections = [
                 <div class="mt-4 space-y-3 text-sm leading-relaxed text-ink-400">
                     <p>
                         <strong class="font-bold text-ink"><?= e($guarantee) ?></strong> - if a seat stops working
-                        within the first <?= e((string) $replacementDays) ?> days after delivery through no fault of
-                        yours, we replace it or credit the rest of the term. After that window, we still fix
-                        anything that broke because of our side of the deal; you simply lose fewer days arguing
-                        about it if you message us early.
+                        <?= e($windowPhrase) ?> through no fault of yours, we replace it or credit the rest of the
+                        term. After that window, we still fix anything that broke because of our side of the deal;
+                        you simply lose fewer days arguing about it if you message us early.
                     </p>
                     <p>
                         We do not refund a delivered plan because you changed your mind, found the app on a friend’s
@@ -234,7 +242,7 @@ $sections = [
                         goodbye sequence.
                     </p>
                     <p>
-                        You can ask us to delete your account at any time by emailing <?= e($email) ?> from the
+                        You can ask us to delete your account at any time by <?= e($contactLine) ?> from the
                         address on it. We remove what we can and keep what we must: order and payment records are
                         retained for accounting and dispute purposes, because those are the documents that prove you
                         bought something and we delivered it. Delivery notes are encrypted at rest; passwords for the
@@ -315,10 +323,10 @@ $sections = [
                         have ever had ended with a working account or money back in the same afternoon.
                     </p>
                     <p>
-                        Reach the desk on WhatsApp during <?= e($hours) ?>, by email at <?= e($email) ?>,
-                        <?php if ($phone !== ''): ?>by phone on <?= e($phone) ?>, <?php endif; ?>or through the
+                        Reach the desk during <?= e($hoursPhrase) ?><?php if ($email !== ''): ?>, by email at <?= e($email) ?><?php endif; ?>
+                        <?php if ($phone !== ''): ?>, by phone on <?= e($phone) ?><?php endif; ?>, or through the
                         <a href="<?= e(route('contact')) ?>" class="font-bold text-brand-700 underline decoration-accent-400 decoration-2 underline-offset-4">contact form</a>.
-                        We work from <?= e($address) ?>. We are a small shop, not a company with a legal department,
+                        <?php if ($address !== ''): ?>We work from <?= e($address) ?>. <?php endif; ?>We are a small shop, not a company with a legal department,
                         so we describe ourselves plainly rather than quoting a registration number at you.
                     </p>
                     <p class="text-xs text-ink-400">

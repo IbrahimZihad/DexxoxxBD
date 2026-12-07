@@ -7,11 +7,15 @@ use App\Core\Env;
 use Phinx\Seed\AbstractSeed;
 
 /**
- * The three accounts the app needs to exist before anyone registers: an owner,
- * an agent who works the delivery queue, and a customer for the demo orders.
+ * Creates the owner account an install needs to reach /admin.
  *
- * Passwords are never written into this file. They come from .env, and a missing
- * one stops the seed rather than silently falling back to a guessable default.
+ * The seeder never deletes users and never changes an existing password. If an
+ * administrator already exists it does nothing, so running `composer seed` on a
+ * live shop is safe. A fresh install must supply SEED_ADMIN_EMAIL and
+ * SEED_ADMIN_PASSWORD in .env.
+ *
+ * Demo staff/customer accounts exist only when SEED_DEMO_DATA=true. They are
+ * used by the demo orders and inbox seeders, never by a production install.
  */
 final class UserSeeder extends AbstractSeed
 {
@@ -22,80 +26,123 @@ final class UserSeeder extends AbstractSeed
 
     public function run(): void
     {
-        // Seeders replace users, so they must not run on a shop that has real
-        // sales. Demo orders are allowed; anything else stops the seed.
-        $realOrders = (int) $this->fetchRow(
-            "select count(*) as total from orders where order_no not like 'ZS-DEMO%'"
-        )['total'];
+        if (!$this->adminExists()) {
+            $this->createAdmin();
+        }
 
-        if ($realOrders > 0) {
+        if ($this->demoEnabled()) {
+            $this->createDemoUsers();
+        }
+    }
+
+    private function adminExists(): bool
+    {
+        return $this->fetchRow("select id from users where role = 'admin' limit 1") !== false;
+    }
+
+    private function createAdmin(): void
+    {
+        $email = trim(Env::get('SEED_ADMIN_EMAIL', ''));
+
+        if ($email === '') {
             throw new RuntimeException(
-                'Refusing to replace users: ' . $realOrders . ' non-demo order(s) exist. '
-                . 'Seeders are for a fresh install, not a live shop.'
+                'No administrator exists and SEED_ADMIN_EMAIL is empty. '
+                . 'Set SEED_ADMIN_EMAIL and SEED_ADMIN_PASSWORD in .env before seeding.'
             );
         }
 
-        $adminPassword = $this->required('SEED_ADMIN_PASSWORD');
-        $staffPassword = $this->required('SEED_STAFF_PASSWORD');
-        $customerPassword = $this->required('SEED_CUSTOMER_PASSWORD');
+        if ($this->userExists($email)) {
+            throw new RuntimeException(
+                'SEED_ADMIN_EMAIL (' . $email . ') belongs to an existing non-admin account. '
+                . 'Promote that account from the admin panel, or choose a different email.'
+            );
+        }
 
-        $now = date('Y-m-d H:i:s');
+        $this->insertUser([
+            'name' => trim(Env::get('SEED_ADMIN_NAME', 'Shop Owner')),
+            'email' => $email,
+            'phone' => trim(Env::get('SEED_ADMIN_PHONE', '')),
+            'password_hash' => Auth::hash($this->required('SEED_ADMIN_PASSWORD')),
+            'role' => 'admin',
+            'status' => 'active',
+            'is_active' => 1,
+            'marketing_opt_in' => 0,
+        ]);
+    }
 
-        $rows = [
+    private function createDemoUsers(): void
+    {
+        $staffEmail = trim(Env::get('SEED_STAFF_EMAIL', 'demo.staff@dexxozzbd.invalid'));
+        $customerEmail = trim(Env::get('SEED_CUSTOMER_EMAIL', 'demo.customer@dexxozzbd.invalid'));
+        $suspendedEmail = trim(Env::get('SEED_SUSPENDED_EMAIL', 'demo.suspended@dexxozzbd.invalid'));
+
+        $demoUsers = [
             [
-                'name' => 'Zahid Ibrahim',
-                'email' => 'ibrahimzihad5@gmail.com',
-                'phone' => '01712345678',
-                'password_hash' => Auth::hash($adminPassword),
-                'role' => 'admin',
-                'is_active' => 1,
-                'marketing_opt_in' => 0,
-                'created_at' => $now,
-                'updated_at' => $now,
-            ],
-            [
-                'name' => 'Rafi Ahmed',
-                'email' => 'rafi@zapsub.test',
-                'phone' => '01812345678',
-                'password_hash' => Auth::hash($staffPassword),
+                'name' => 'Demo Staff',
+                'email' => $staffEmail,
+                'phone' => '',
+                'password_env' => 'SEED_STAFF_PASSWORD',
                 'role' => 'staff',
+                'status' => 'active',
                 'is_active' => 1,
                 'marketing_opt_in' => 0,
-                'created_at' => $now,
-                'updated_at' => $now,
             ],
             [
-                'name' => 'Tanvir Ahmed',
-                'email' => 'tanvir@example.com',
-                'phone' => '01912345678',
-                'password_hash' => Auth::hash($customerPassword),
+                'name' => 'Demo Customer',
+                'email' => $customerEmail,
+                'phone' => '',
+                'password_env' => 'SEED_CUSTOMER_PASSWORD',
                 'role' => 'customer',
+                'status' => 'active',
                 'is_active' => 1,
                 'marketing_opt_in' => 1,
-                'created_at' => $now,
-                'updated_at' => $now,
             ],
             [
-                'name' => 'Nusrat Jahan',
-                'email' => 'nusrat@example.com',
-                'phone' => '01612345678',
-                // Deactivated account: the login screen must reject it with the
-                // same generic message as a wrong password.
-                'password_hash' => Auth::hash($customerPassword),
+                'name' => 'Suspended Demo Customer',
+                'email' => $suspendedEmail,
+                'phone' => '',
+                'password_env' => 'SEED_CUSTOMER_PASSWORD',
                 'role' => 'customer',
+                'status' => 'suspended',
                 'is_active' => 0,
                 'marketing_opt_in' => 0,
-                'created_at' => $now,
-                'updated_at' => $now,
             ],
         ];
 
-        $table = $this->table('users');
+        foreach ($demoUsers as $user) {
+            if ($user['email'] === '' || $this->userExists((string) $user['email'])) {
+                continue;
+            }
 
-        // A delete, not a truncate: demo orders still point at these ids and the
-        // foreign key quietly sets them null, so no global FK toggle is needed.
-        $this->execute('delete from users');
-        $table->insert($rows)->saveData();
+            $passwordKey = (string) $user['password_env'];
+            unset($user['password_env']);
+
+            $user['password_hash'] = Auth::hash($this->required($passwordKey));
+            $this->insertUser($user);
+        }
+    }
+
+    private function userExists(string $email): bool
+    {
+        return $this->fetchRow(
+            'select id from users where email = :email limit 1',
+            [':email' => $email]
+        ) !== false;
+    }
+
+    /** @param array<string, mixed> $user */
+    private function insertUser(array $user): void
+    {
+        $now = date('Y-m-d H:i:s');
+        $user['created_at'] = $now;
+        $user['updated_at'] = $now;
+
+        $this->table('users')->insert([$user])->saveData();
+    }
+
+    private function demoEnabled(): bool
+    {
+        return filter_var((string) Env::get('SEED_DEMO_DATA', 'false'), FILTER_VALIDATE_BOOL);
     }
 
     private function required(string $key): string

@@ -141,7 +141,7 @@ $view->setSection('canonical', route('checkout'));
                                 'type' => 'email',
                                 'required' => true,
                                 'value' => $valueFor('email'),
-                                'placeholder' => 'you@example.com',
+                                'placeholder' => 'you@yourmail.com',
                                 'hint' => 'Your receipt and the only thing you need to track this order.',
                             ]) ?>
 
@@ -151,7 +151,7 @@ $view->setSection('canonical', route('checkout'));
                                 'type' => 'tel',
                                 'required' => true,
                                 'value' => $valueFor('phone'),
-                                'placeholder' => '01712-345678',
+                                'placeholder' => '01XXXXXXXXX',
                                 'inputmode' => 'tel',
                                 'hint' => 'Delivery happens in this chat, so keep it reachable.',
                             ]) ?>
@@ -265,8 +265,9 @@ $view->setSection('canonical', route('checkout'));
                             </li>
                             <li class="flex gap-2.5">
                                 <span class="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-brand-600 text-[11px] font-black text-white">3</span>
-                                <span>A human verifies it and delivers on WhatsApp, usually inside
-                                    <?= e(setting('trust.delivery_minutes', '10')) ?> minutes during open hours.</span>
+                                <?php $checkoutDelivery = max(0, (int) setting('trust.delivery_minutes', '0')); ?>
+                                <span>A human verifies it and delivers on WhatsApp<?php if ($checkoutDelivery > 0): ?>, usually inside
+                                    <?= e((string) $checkoutDelivery) ?> minutes during open hours<?php else: ?> during open hours<?php endif; ?>.</span>
                             </li>
                         </ol>
 

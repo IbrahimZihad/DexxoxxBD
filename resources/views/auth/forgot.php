@@ -18,7 +18,7 @@ $view->setSection('canonical', route('password.forgot'));
 
 $steps = [
     ['Tell us the email', 'The one you used when you ordered - not the one on your Netflix account.'],
-    ['Open the link', 'It arrives from ' . setting('contact.email', 'our support address') . ' and works once, within an hour.'],
+    ['Open the link', 'It arrives from ' . (setting('contact.email') !== '' ? setting('contact.email') : setting('brand.name', 'DexxozzBD')) . ' and works once, within an hour.'],
     ['Pick a new password', 'Eight characters or more. Old passwords stop working at that moment.'],
 ];
 ?>
@@ -52,7 +52,7 @@ $steps = [
                     'name' => 'email',
                     'label' => 'Email on the account',
                     'type' => 'email',
-                    'placeholder' => 'you@example.com',
+                    'placeholder' => 'you@yourmail.com',
                     'required' => true,
                     'autocomplete' => 'email',
                     'hint' => 'Check the spelling - a link for a different address is a different account.',

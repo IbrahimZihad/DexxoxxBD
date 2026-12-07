@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Core\Env;
 use Phinx\Seed\AbstractSeed;
 
 /**
@@ -19,6 +20,20 @@ final class CouponSeeder extends AbstractSeed
 
     public function run(): void
     {
+        $codes = ['ZAP10', 'STUDENT15', 'ANNUAL100', 'FIRST50', 'WEEKEND', 'EID2024', 'PARTNER30'];
+
+        // These codes were demo fixtures. Remove them even when demo mode is off
+        // so an old install cannot keep advertising STUDENT15 after launch.
+        $placeholders = implode(', ', array_fill(0, count($codes), '?'));
+        $statement = $this->getAdapter()->getConnection()->prepare(
+            'delete from coupons where code in (' . $placeholders . ')'
+        );
+        $statement->execute($codes);
+
+        if (!$this->demoEnabled()) {
+            return;
+        }
+
         $now = time();
         $stamp = static fn (int $offset): string => date('Y-m-d H:i:s', $now + $offset);
 
@@ -119,8 +134,11 @@ final class CouponSeeder extends AbstractSeed
             ],
         ];
 
-        $table = $this->table('coupons');
-        $table->truncate();
-        $table->insert($rows)->saveData();
+        $this->table('coupons')->insert($rows)->saveData();
+    }
+
+    private function demoEnabled(): bool
+    {
+        return filter_var((string) Env::get('SEED_DEMO_DATA', 'false'), FILTER_VALIDATE_BOOL);
     }
 }

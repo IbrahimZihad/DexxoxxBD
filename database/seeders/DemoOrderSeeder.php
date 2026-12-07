@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Core\Config;
 use App\Core\Crypto;
+use App\Core\Env;
 use Phinx\Seed\AbstractSeed;
 
 /**
@@ -28,6 +29,12 @@ final class DemoOrderSeeder extends AbstractSeed
     /** @var array<string, int> code => times used by the demo orders */
     private array $couponUsage = [];
 
+    /** @var int|null staff account that "verified" the demo payments */
+    private ?int $staffId = null;
+
+    /** @var string email of the demo customer account */
+    private string $customerEmail = 'demo.customer@dexxozzbd.invalid';
+
     public function getDependencies(): array
     {
         return ['CatalogSeeder', 'UserSeeder'];
@@ -35,6 +42,10 @@ final class DemoOrderSeeder extends AbstractSeed
 
     public function run(): void
     {
+        if (!$this->demoEnabled()) {
+            return;
+        }
+
         // Crypto reads config/app.php for APP_KEY. Phinx only boots the .env
         // parser, so without this the demo delivery notes would be stored plain.
         if (Config::all() === []) {
@@ -49,8 +60,17 @@ final class DemoOrderSeeder extends AbstractSeed
 
         $this->users = [];
 
-        foreach ($this->fetchAll('select id, email from users') as $user) {
+        foreach ($this->fetchAll('select id, email, role, is_active from users') as $user) {
             $this->users[(string) $user['email']] = (int) $user['id'];
+
+            if ((string) $user['role'] === 'staff') {
+                $this->staffId = (int) $user['id'];
+            }
+
+            if ((string) $user['role'] === 'customer' && (int) $user['is_active'] === 1
+                && $this->customerEmail === 'demo.customer@dexxozzbd.invalid') {
+                $this->customerEmail = (string) $user['email'];
+            }
         }
 
         foreach ($this->fetchAll('select code, type, value, used_count from coupons') as $coupon) {
@@ -85,8 +105,8 @@ final class DemoOrderSeeder extends AbstractSeed
         return [
             [
                 'no' => 'ZS-DEMO-01',
-                'email' => 'tanvir@example.com',
-                'name' => 'Tanvir Ahmed',
+                'email' => $this->customerEmail,
+                'name' => 'Demo Customer',
                 'phone' => '01912345678',
                 'age_days' => 6,
                 'status' => 'completed',
@@ -95,12 +115,12 @@ final class DemoOrderSeeder extends AbstractSeed
                 'coupon' => 'ZAP10',
                 'payment' => ['method' => 'bkash', 'txn' => 'BKS7H2K4Q9', 'status' => 'verified', 'sender' => '01912345678'],
                 'lines' => [
-                    ['netflix-premium', 3, 'Premium 4K', "Login: netflix.demo.4k@mailinator.com\nPassword: Zs#Premium2026\nProfile: \"Tanvir\" is yours. Change the password after the first sign-in."],
+                    ['netflix-premium', 3, 'Premium 4K', "Login: netflix.demo.4k@dexxozzbd.invalid\nPassword: DemoOnly#2026\nProfile: the first profile is yours. Change the password after the first sign-in."],
                 ],
             ],
             [
                 'no' => 'ZS-DEMO-02',
-                'email' => 'rakibul@example.com',
+                'email' => 'demo.order02@dexxozzbd.invalid',
                 'name' => 'Rakibul Islam',
                 'phone' => '01777112233',
                 'age_days' => 0,
@@ -116,7 +136,7 @@ final class DemoOrderSeeder extends AbstractSeed
             ],
             [
                 'no' => 'ZS-DEMO-03',
-                'email' => 'farhana@example.com',
+                'email' => 'demo.order03@dexxozzbd.invalid',
                 'name' => 'Farhana Akter',
                 'phone' => '01855443322',
                 'age_days' => 1,
@@ -131,7 +151,7 @@ final class DemoOrderSeeder extends AbstractSeed
             ],
             [
                 'no' => 'ZS-DEMO-04',
-                'email' => 'shahriar@example.com',
+                'email' => 'demo.order04@dexxozzbd.invalid',
                 'name' => 'Shahriar Kabir',
                 'phone' => '01688776655',
                 'age_days' => 3,
@@ -146,7 +166,7 @@ final class DemoOrderSeeder extends AbstractSeed
             ],
             [
                 'no' => 'ZS-DEMO-05',
-                'email' => 'imran@example.com',
+                'email' => 'demo.order05@dexxozzbd.invalid',
                 'name' => 'Imran Hossain',
                 'phone' => '01555129876',
                 'age_days' => 9,
@@ -156,13 +176,13 @@ final class DemoOrderSeeder extends AbstractSeed
                 'coupon' => 'ANNUAL100',
                 'payment' => ['method' => 'card', 'txn' => 'VISA-774219045', 'status' => 'verified', 'sender' => ''],
                 'lines' => [
-                    ['microsoft-365', 12, 'Personal', 'Added to imran@example.com. Subscription is live under account > Services.'],
-                    ['google-one-2tb', 6, '2TB', 'Applied to imran@example.com. Storage shows 2 TB in Google One now.'],
+                    ['microsoft-365', 12, 'Personal', 'Added to the demo customer account. Subscription is live under account > Services.'],
+                    ['google-one-2tb', 6, '2TB', 'Applied to the demo customer account. Storage shows 2 TB in Google One now.'],
                 ],
             ],
             [
                 'no' => 'ZS-DEMO-06',
-                'email' => 'nadia@example.com',
+                'email' => 'demo.order06@dexxozzbd.invalid',
                 'name' => 'Nadia Rahman',
                 'phone' => '01311223344',
                 'age_days' => 0,
@@ -177,7 +197,7 @@ final class DemoOrderSeeder extends AbstractSeed
             ],
             [
                 'no' => 'ZS-DEMO-07',
-                'email' => 'jubayer@example.com',
+                'email' => 'demo.order07@dexxozzbd.invalid',
                 'name' => 'Md Jubayer Alam',
                 'phone' => '01722334455',
                 'age_days' => 14,
@@ -231,7 +251,7 @@ final class DemoOrderSeeder extends AbstractSeed
             'note' => $order['note'] ?? null,
             'delivery_request' => Crypto::encrypt($this->deliveryRequest($order['lines'], $order['email'])),
             'ip_address' => '103.108.15.' . random_int(2, 250),
-            'verified_by' => $order['payment_status'] === 'paid' ? ($this->users['rafi@zapsub.test'] ?? null) : null,
+            'verified_by' => $order['payment_status'] === 'paid' ? $this->staffId : null,
             'paid_at' => $order['payment_status'] === 'paid'
                 ? date('Y-m-d H:i:s', strtotime($createdAt) + random_int(300, 1800))
                 : null,
@@ -276,7 +296,7 @@ final class DemoOrderSeeder extends AbstractSeed
                 'status' => $payment['status'],
                 'sender_number' => $payment['sender'] === '' ? null : $payment['sender'],
                 'admin_note' => $payment['admin_note'] ?? null,
-                'verified_by' => $payment['status'] === 'verified' ? ($this->users['rafi@zapsub.test'] ?? null) : null,
+                'verified_by' => $payment['status'] === 'verified' ? $this->staffId : null,
                 'verified_at' => $payment['status'] === 'verified'
                     ? date('Y-m-d H:i:s', strtotime($createdAt) + 1200)
                     : null,
@@ -344,6 +364,11 @@ final class DemoOrderSeeder extends AbstractSeed
         }
 
         return 'Deliver to: ' . $email . "\nPlans: " . implode(', ', $wanted);
+    }
+
+    private function demoEnabled(): bool
+    {
+        return filter_var((string) Env::get('SEED_DEMO_DATA', 'false'), FILTER_VALIDATE_BOOL);
     }
 
     /** @param array<string, mixed> $order */

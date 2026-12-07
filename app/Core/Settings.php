@@ -13,38 +13,34 @@ final class Settings
     /** @var array<string, string>|null */
     private static ?array $cached = null;
 
-    private const DEFAULTS = [
+    /**
+     * Copy and behaviour that does not depend on the shop's real-world details.
+     * Any value that identifies the business, promises a delivery time, or shows
+     * social proof is supplied by env / the settings table instead, so a fresh
+     * install never invents a phone number or a "12,000 orders" claim.
+     */
+    private const BASE_DEFAULTS = [
         'brand.name' => 'DexxozzBD',
-        'brand.tagline' => 'Premium subscriptions, delivered in minutes.',
+        'brand.tagline' => 'Premium subscriptions, delivered by hand.',
         'brand.logo' => 'img/dexxoxxbd.jpeg',
-        'meta.description' => 'Buy Netflix, Spotify, YouTube Premium, ChatGPT and more at Bangladeshi prices with instant WhatsApp support.',
+        'meta.description' => 'Buy streaming, music, AI and storage subscriptions at Bangladeshi prices, with support on WhatsApp.',
         'whatsapp.enabled' => '1',
-        'whatsapp.number' => '8801700000000',
-        'whatsapp.agent_name' => 'DexxozzBD Support',
+        'whatsapp.agent_name' => 'Support desk',
         'whatsapp.agent_role' => 'Order desk',
-        'whatsapp.greeting' => 'Hi there! Need help choosing a plan?',
-        'whatsapp.default_message' => 'Hello DexxozzBD, I would like to order a subscription.',
-        'whatsapp.hours' => 'Open 9:00 AM - 11:00 PM (Dhaka time), every day',
-        'whatsapp.quick_replies' => 'Which plan suits me?|How long does delivery take?|Do you offer a replacement if the account stops working?',
-        'contact.email' => 'hello@dexxozzbd.example',
-        'contact.phone' => '+880 1700-000000',
-        'contact.address' => 'Dhaka, Bangladesh',
-        'payment.bkash_number' => '01700-000000',
-        'payment.nagad_number' => '01800-000000',
-        'payment.rocket_number' => '01900-000000',
-        'payment.bank_account' => 'City Bank 1234 5678 9012 (DexxozzBD)',
-        'payment.instruction' => 'Send the exact amount with any personal number, then paste the TrxID below. We verify it manually and deliver within minutes.',
-        'hero.badge' => 'Trusted by 12,000+ subscribers',
+        'whatsapp.greeting' => 'Hi! Need help choosing a plan?',
+        'whatsapp.default_message' => 'Hello, I would like to order a subscription.',
+        'whatsapp.quick_replies' => 'Which plan suits me?|How long does delivery take?|How do I pay?',
+        'payment.instruction' => 'Send the exact amount, then paste the transaction ID. We verify it by hand before marking the order paid.',
         'hero.title' => 'Every premium app you actually use, at a Bangladeshi price.',
-        'hero.subtitle' => 'Pick a plan, pay with bKash or Nagad, and get your account details on WhatsApp within minutes.',
-        'announcement.text' => 'Instant delivery on orders before 11 PM - pay with bKash, Nagad or card.',
-        'announcement.active' => '1',
-        'trust.guarantee' => '7-day replacement on every personal plan',
-        'trust.delivery_minutes' => '10',
+        'hero.subtitle' => 'Pick a plan and pay with bKash or Nagad. We confirm the payment and send your account details on WhatsApp.',
+        'announcement.active' => '0',
         'order.pending_hold_minutes' => '90',
         'checkout.allow_guest' => '1',
         'footer.note' => 'DexxozzBD is an independent reseller of publicly available subscription services. We are not affiliated with the brands we list.',
     ];
+
+    /** @var array<string, string>|null */
+    private static ?array $defaults = null;
 
     public static function all(): array
     {
@@ -64,7 +60,7 @@ final class Settings
             Logger::warning('settings_unavailable', ['reason' => $exception->getMessage()]);
         }
 
-        return self::$cached = array_merge(self::DEFAULTS, $stored);
+        return self::$cached = array_merge(self::defaults(), $stored);
     }
 
     public static function get(string $key, string $default = ''): string
@@ -102,10 +98,38 @@ final class Settings
         return array_values(array_filter(array_map('trim', explode('|', $raw)), static fn (string $v): bool => $v !== ''));
     }
 
-    /** @return array<string, string> */
+    /**
+     * The in-code defaults, with every real-world business value read from env.
+     * Empty env values stay empty: callers can then hide a phone number or an
+     * unconfigured payment rail instead of printing an invented placeholder.
+     *
+     * @return array<string, string>
+     */
     public static function defaults(): array
     {
-        return self::DEFAULTS;
+        if (self::$defaults !== null) {
+            return self::$defaults;
+        }
+
+        return self::$defaults = array_merge(self::BASE_DEFAULTS, [
+            'whatsapp.number' => Env::get('WHATSAPP_NUMBER', ''),
+            'whatsapp.hours' => Env::get('WHATSAPP_HOURS', ''),
+            'contact.email' => Env::get('CONTACT_EMAIL', ''),
+            'contact.phone' => Env::get('CONTACT_PHONE', ''),
+            'contact.address' => Env::get('CONTACT_ADDRESS', ''),
+            'payment.bkash_number' => Env::get('PAYMENT_BKASH_NUMBER', ''),
+            'payment.nagad_number' => Env::get('PAYMENT_NAGAD_NUMBER', ''),
+            'payment.rocket_number' => Env::get('PAYMENT_ROCKET_NUMBER', ''),
+            'payment.bank_account' => Env::get('PAYMENT_BANK_ACCOUNT', ''),
+            'hero.badge' => Env::get('HERO_BADGE', ''),
+            'announcement.text' => Env::get('ANNOUNCEMENT_TEXT', ''),
+            'trust.guarantee' => Env::get('TRUST_GUARANTEE', ''),
+            'trust.delivery_minutes' => Env::get('TRUST_DELIVERY_MINUTES', '0'),
+            'trust.orders_delivered' => Env::get('TRUST_ORDERS_DELIVERED', '0'),
+            'trust.rating' => Env::get('TRUST_RATING', ''),
+            'trust.replacement_days' => Env::get('TRUST_REPLACEMENT_DAYS', '0'),
+            'trust.refund_days' => Env::get('TRUST_REFUND_DAYS', '0'),
+        ]);
     }
 
     public static function put(string $key, string $value): void

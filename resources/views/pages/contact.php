@@ -21,10 +21,11 @@ declare(strict_types=1);
  * @var int $holdMinutes
  */
 $brandName = setting('brand.name', 'DexxozzBD');
-$email = setting('contact.email', 'our support address');
+$email = setting('contact.email');
 $phone = setting('contact.phone');
 $address = setting('contact.address');
 $agentName = setting('whatsapp.agent_name', 'the order desk');
+$hours = $hours !== '' ? $hours : 'our opening hours';
 
 $view->extend('layouts/app');
 $view->setSection('title', 'Contact - ' . $brandName);
@@ -32,7 +33,7 @@ $view->setSection('meta_description', 'Talk to ' . $brandName . ': WhatsApp duri
 $view->setSection('canonical', route('contact'));
 
 $channels = array_values(array_filter([
-    ['label' => 'WhatsApp (fastest)', 'value' => $hours, 'href' => $whatsappUrl, 'icon' => 'chat'],
+    wa_number() === '' ? null : ['label' => 'WhatsApp (fastest)', 'value' => $hours, 'href' => $whatsappUrl, 'icon' => 'chat'],
     $email === '' ? null : ['label' => 'Email', 'value' => $email, 'href' => 'mailto:' . $email, 'icon' => 'mail'],
     $phone === '' ? null : ['label' => 'Phone', 'value' => $phone, 'href' => 'tel:' . preg_replace('/[^0-9+]/', '', $phone), 'icon' => 'phone'],
     $address === '' ? null : ['label' => 'Where we work from', 'value' => $address, 'href' => '', 'icon' => 'pin'],
@@ -94,7 +95,7 @@ $promises = [
                             'label' => 'Your name',
                             'type' => 'text',
                             'value' => old('name', $prefillName),
-                            'placeholder' => 'Nahian',
+                            'placeholder' => 'Your full name',
                             'required' => true,
                             'autocomplete' => 'name',
                         ]) ?>
@@ -104,7 +105,7 @@ $promises = [
                             'label' => 'Email',
                             'type' => 'email',
                             'value' => old('email', $prefillEmail),
-                            'placeholder' => 'you@example.com',
+                            'placeholder' => 'you@yourmail.com',
                             'required' => true,
                             'autocomplete' => 'email',
                             'hint' => 'Where the answer goes.',
@@ -117,11 +118,11 @@ $promises = [
                             'label' => 'Phone (bKash / WhatsApp number)',
                             'type' => 'tel',
                             'value' => old('phone', $prefillPhone),
-                            'placeholder' => '01712345678',
+                            'placeholder' => '01XXXXXXXXX',
                             'required' => true,
                             'autocomplete' => 'tel',
                             'inputmode' => 'tel',
-                            'hint' => 'Bangladeshi number, 01700000000 style. We use it to find your payment.',
+                            'hint' => 'A Bangladeshi mobile number. We use it to find your payment.',
                         ]) ?>
 
                         <?= $view->component('field', [
@@ -155,12 +156,14 @@ $promises = [
                             </svg>
                         </button>
 
-                        <a href="<?= e($whatsappUrl) ?>" target="_blank" rel="noopener" class="inline-flex items-center gap-2 rounded-brand border-2 border-emerald-200 bg-emerald-50 px-5 py-3 text-sm font-bold text-emerald-800 transition-colors duration-200 hover:border-emerald-400 hover:bg-emerald-100">
-                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
-                                <path d="M4 5h16v10H8l-4 4V5Z" stroke-linejoin="round"/>
-                            </svg>
-                            WhatsApp instead
-                        </a>
+                        <?php if (wa_number() !== ''): ?>
+                            <a href="<?= e($whatsappUrl) ?>" target="_blank" rel="noopener" class="inline-flex items-center gap-2 rounded-brand border-2 border-emerald-200 bg-emerald-50 px-5 py-3 text-sm font-bold text-emerald-800 transition-colors duration-200 hover:border-emerald-400 hover:bg-emerald-100">
+                                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+                                    <path d="M4 5h16v10H8l-4 4V5Z" stroke-linejoin="round"/>
+                                </svg>
+                                WhatsApp instead
+                            </a>
+                        <?php endif; ?>
                     </div>
                 </form>
 
@@ -176,25 +179,27 @@ $promises = [
 
             <?php /* ------------------------------ the side card ------------------------------*/ ?>
             <div class="space-y-6">
-                <div class="reveal relative overflow-hidden rounded-card bg-gradient-to-br from-brand-700 via-brand-600 to-accent-600 p-6 text-white shadow-pop" data-reveal style="--reveal-delay:140ms">
-                    <span class="blob -right-10 -top-12 animate-blob bg-white/15" aria-hidden="true"></span>
-                    <p class="relative text-xs font-black uppercase tracking-[0.2em] text-white/70">Fastest route</p>
-                    <h3 class="relative mt-2 text-2xl font-black leading-tight">WhatsApp the order desk</h3>
-                    <p class="relative mt-2 text-sm leading-relaxed text-white/85">
-                        <?= e(setting('whatsapp.greeting', 'Hi! Need a hand choosing a plan?')) ?>
-                        One tap opens a chat with <?= e(setting('whatsapp.agent_name', 'DexxozzBD Support')) ?>
-                        (<?= e(setting('whatsapp.agent_role', 'Order desk')) ?>).
-                    </p>
-                    <a href="<?= e($whatsappUrl) ?>" target="_blank" rel="noopener" class="relative mt-5 flex items-center justify-center gap-2 rounded-brand bg-white px-5 py-3.5 text-sm font-black text-brand-700 shadow-soft transition-transform duration-200 hover:-translate-y-0.5">
-                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                            <path d="M4 5h16v10H8l-4 4V5Z" stroke-linejoin="round"/>
-                        </svg>
-                        Open WhatsApp - <?= e(wa_number() === '' ? 'chat' : wa_number()) ?>
-                    </a>
-                    <p class="relative mt-3 text-xs leading-relaxed text-white/75">
-                        Open <?= e($hours) ?>. Messages outside those hours get answered when the desk opens.
-                    </p>
-                </div>
+                <?php if (wa_number() !== ''): ?>
+                    <div class="reveal relative overflow-hidden rounded-card bg-gradient-to-br from-brand-700 via-brand-600 to-accent-600 p-6 text-white shadow-pop" data-reveal style="--reveal-delay:140ms">
+                        <span class="blob -right-10 -top-12 animate-blob bg-white/15" aria-hidden="true"></span>
+                        <p class="relative text-xs font-black uppercase tracking-[0.2em] text-white/70">Fastest route</p>
+                        <h3 class="relative mt-2 text-2xl font-black leading-tight">WhatsApp the order desk</h3>
+                        <p class="relative mt-2 text-sm leading-relaxed text-white/85">
+                            <?= e(setting('whatsapp.greeting', 'Hi! Need a hand choosing a plan?')) ?>
+                            One tap opens a chat with <?= e(setting('whatsapp.agent_name', 'Support desk')) ?>
+                            (<?= e(setting('whatsapp.agent_role', 'Order desk')) ?>).
+                        </p>
+                        <a href="<?= e($whatsappUrl) ?>" target="_blank" rel="noopener" class="relative mt-5 flex items-center justify-center gap-2 rounded-brand bg-white px-5 py-3.5 text-sm font-black text-brand-700 shadow-soft transition-transform duration-200 hover:-translate-y-0.5">
+                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                <path d="M4 5h16v10H8l-4 4V5Z" stroke-linejoin="round"/>
+                            </svg>
+                            Open WhatsApp - <?= e(wa_number()) ?>
+                        </a>
+                        <p class="relative mt-3 text-xs leading-relaxed text-white/75">
+                            Open <?= e($hours) ?>. Messages outside those hours get answered when the desk opens.
+                        </p>
+                    </div>
+                <?php endif; ?>
 
                 <div class="reveal rounded-card border border-brand-100 bg-white p-6 shadow-card" data-reveal style="--reveal-delay:200ms">
                     <h3 class="text-lg font-black tracking-tight text-ink">Every way to reach us</h3>
@@ -229,8 +234,10 @@ $promises = [
                     </h3>
                     <p class="mt-2 text-sm leading-relaxed text-amber-900/80">
                         Accounts go out by hand, so delivery only happens while the desk is open:
-                        <strong><?= e($hours) ?></strong>. Inside those hours the average handover is
-                        about <?= e((string) $deliveryMinutes) ?> minutes after a payment checks out.
+                        <strong><?= e($hours) ?></strong>.
+                        <?php if ($deliveryMinutes > 0): ?>
+                            Inside those hours the average handover is about <?= e((string) $deliveryMinutes) ?> minutes after a payment checks out.
+                        <?php endif; ?>
                     </p>
                     <p class="mt-3 text-sm leading-relaxed text-amber-900/80">
                         An unpaid order holds its price and its stock for <?= e((string) $holdMinutes) ?>

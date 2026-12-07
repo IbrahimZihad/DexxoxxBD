@@ -10,11 +10,13 @@ declare(strict_types=1);
  * @var App\Core\View $view
  */
 $brandName = setting('brand.name', 'DexxozzBD');
-$hours = setting('whatsapp.hours', '9:00 AM - 11:00 PM, every day (Dhaka time)');
-$email = setting('contact.email', 'our support address');
+$hours = setting('whatsapp.hours');
+$email = setting('contact.email');
 $phone = setting('contact.phone');
-$address = setting('contact.address', 'Dhaka, Bangladesh');
+$address = setting('contact.address');
 $agentName = setting('whatsapp.agent_name', 'the order desk');
+$hoursPhrase = $hours !== '' ? $hours : 'opening hours';
+$holdMinutes = max(5, (int) setting('order.pending_hold_minutes', '90'));
 $sessionName = (string) App\Core\Config::get('app.session.name', 'zapsub_session');
 // Read from the same config the session actually started with, so this sentence
 // cannot go stale when SESSION_LIFETIME changes in .env.
@@ -193,8 +195,8 @@ $sections = [
                         above, which is the honest answer most small shops give when you push them.
                     </p>
                     <p>
-                        Unpaid orders are the shortest-lived thing we hold: they expire after a couple of hours and
-                        release their stock on their own.
+                        Unpaid orders are the shortest-lived thing we hold: they expire after
+                        <?= e((string) $holdMinutes) ?> minutes and release their stock on their own.
                     </p>
                 </div>
             </article>
@@ -202,7 +204,10 @@ $sections = [
             <article id="rights" class="reveal rounded-card border border-brand-100 bg-white p-6 shadow-card sm:p-8" data-reveal>
                 <h2 class="text-xl font-black tracking-tight text-ink md:text-2xl"><?= e($sections[7]['title']) ?></h2>
                 <div class="mt-4 space-y-3 text-sm leading-relaxed text-ink-400">
-                    <p>Write to <?= e($email) ?> - or message <?= e($agentName) ?> on WhatsApp during <?= e($hours) ?> - and ask for:</p>
+                    <p>
+                        <?php if ($email !== ''): ?>Write to <?= e($email) ?><?php else: ?>Use the contact form<?php endif; ?>
+                        or message <?= e($agentName) ?> on WhatsApp during <?= e($hoursPhrase) ?> - and ask for:
+                    </p>
                     <ul class="space-y-2">
                         <li class="flex gap-2"><span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-brand-400"></span><span><strong class="font-bold text-ink">A copy</strong> of the details we hold about you: your own account page already shows the orders, so most requests need no work at all.</span></li>
                         <li class="flex gap-2"><span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-brand-400"></span><span><strong class="font-bold text-ink">A correction</strong> - a wrong phone number is fixed on request, and it is worth fixing before you pay, not after.</span></li>
@@ -211,7 +216,7 @@ $sections = [
                     </ul>
                     <p>
                         We may ask for one detail that only the account owner would know, because “email me
-                        everything you have on 01712-345678” is exactly how a data leak starts.
+                        everything you have on this phone number” is exactly how a data leak starts.
                     </p>
                 </div>
             </article>
@@ -248,10 +253,11 @@ $sections = [
                 <div class="mt-4 space-y-3 text-sm leading-relaxed text-ink-400">
                     <p>
                         This is the version of the policy that is live while you are reading it; if we change
-                        something meaningful, the page you load says so. For anything else: email <?= e($email) ?>,
+                        something meaningful, the page you load says so. For anything else:
+                        <?php if ($email !== ''): ?>email <?= e($email) ?>, <?php endif; ?>
                         <?php if ($phone !== ''): ?>call <?= e($phone) ?>, <?php endif; ?>use the
                         <a href="<?= e(route('contact')) ?>" class="font-bold text-brand-700 underline decoration-accent-400 decoration-2 underline-offset-4">contact form</a>,
-                        or message the desk on WhatsApp during <?= e($hours) ?>. We work from <?= e($address) ?>.
+                        or message the desk on WhatsApp during <?= e($hoursPhrase) ?><?php if ($address !== ''): ?>. We work from <?= e($address) ?><?php endif; ?>.
                     </p>
                     <p>
                         Read alongside the <a href="<?= e(route('terms')) ?>" class="font-bold text-brand-700 underline decoration-accent-400 decoration-2 underline-offset-4">terms of service</a>

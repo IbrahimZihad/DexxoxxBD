@@ -93,7 +93,7 @@ $perks = [
                         'name' => 'email',
                         'label' => 'Email',
                         'type' => 'email',
-                        'placeholder' => 'you@example.com',
+                        'placeholder' => 'you@yourmail.com',
                         'required' => true,
                         'autocomplete' => 'email',
                     ]) ?>

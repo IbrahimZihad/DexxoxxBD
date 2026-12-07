@@ -192,10 +192,13 @@ foreach ($groups as $category => $rows) {
                         <span class="h-1.5 w-1.5 rounded-full bg-emerald-400" aria-hidden="true"></span>
                         Average answer time inside opening hours: minutes, not days.
                     </li>
-                    <li class="flex items-center gap-2">
-                        <span class="h-1.5 w-1.5 rounded-full bg-emerald-400" aria-hidden="true"></span>
-                        A broken personal account is replaced, not argued about - <?= e(setting('trust.guarantee', '7-day replacement on every personal plan')) ?>.
-                    </li>
+                    <?php $guarantee = setting('trust.guarantee'); ?>
+                    <?php if ($guarantee !== ''): ?>
+                        <li class="flex items-center gap-2">
+                            <span class="h-1.5 w-1.5 rounded-full bg-emerald-400" aria-hidden="true"></span>
+                            A broken personal account is handled under our published policy - <?= e($guarantee) ?>.
+                        </li>
+                    <?php endif; ?>
                     <li class="flex items-center gap-2">
                         <span class="h-1.5 w-1.5 rounded-full bg-emerald-400" aria-hidden="true"></span>
                         Never send a password or a bKash PIN; we do not need either.
