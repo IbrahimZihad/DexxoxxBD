@@ -72,19 +72,19 @@ $view->setSection('page_actions', '<a href="' . e(route('admin.audit')) . '" cla
                 <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
                     <label class="block">
                         <span class="<?= e($labelClass) ?>">Name <span class="text-rose-500">*</span></span>
-                        <input type="text" name="name" value="<?= e(old('name')) ?>" required maxlength="120" class="<?= e($input) ?> mt-1" placeholder="Rafi Ahmed">
+                        <input type="text" name="name" value="<?= e(old('name')) ?>" required maxlength="120" class="<?= e($input) ?> mt-1">
                         <?php foreach (field_errors('name') as $m): ?><p class="mt-1 text-xs font-semibold text-rose-600"><?= e((string) $m) ?></p><?php endforeach; ?>
                     </label>
 
                     <label class="block">
                         <span class="<?= e($labelClass) ?>">Email <span class="text-rose-500">*</span></span>
-                        <input type="email" name="email" value="<?= e(old('email')) ?>" required maxlength="180" autocomplete="off" spellcheck="false" class="<?= e($input) ?> mt-1" placeholder="person@zapsub.test">
+                        <input type="email" name="email" value="<?= e(old('email')) ?>" required maxlength="180" autocomplete="off" spellcheck="false" class="<?= e($input) ?> mt-1">
                         <?php foreach (field_errors('email') as $m): ?><p class="mt-1 text-xs font-semibold text-rose-600"><?= e((string) $m) ?></p><?php endforeach; ?>
                     </label>
 
                     <label class="block">
                         <span class="<?= e($labelClass) ?>">Phone</span>
-                        <input type="tel" name="phone" value="<?= e(old('phone')) ?>" maxlength="20" class="<?= e($input) ?> mt-1" placeholder="01712-345678">
+                        <input type="tel" name="phone" value="<?= e(old('phone')) ?>" maxlength="20" class="<?= e($input) ?> mt-1">
                         <?php foreach (field_errors('phone') as $m): ?><p class="mt-1 text-xs font-semibold text-rose-600"><?= e((string) $m) ?></p><?php endforeach; ?>
                     </label>
 
@@ -153,6 +153,7 @@ $view->setSection('page_actions', '<a href="' . e(route('admin.audit')) . '" cla
                         <?php
                         $uid = (int) ($member['id'] ?? 0);
                         $role = (string) ($member['role'] ?? 'staff');
+                        $currentRole = $role;
                         $active = (int) ($member['is_active'] ?? 0) === 1;
                         $isSelf = $uid === $currentUserId;
                         $lastLogin = $member['last_login_at'] ?? null;
@@ -194,7 +195,7 @@ $view->setSection('page_actions', '<a href="' . e(route('admin.audit')) . '" cla
                                             <span class="<?= e($labelClass) ?>">Role</span>
                                             <select name="role" required class="<?= e($input) ?> mt-1">
                                                 <?php foreach ($roles as $role): ?>
-                                                    <option value="<?= e($role) ?>" <?= e($role === $current ? 'selected' : '') ?>><?= e(status_label($role)) ?></option>
+                                                    <option value="<?= e($role) ?>" <?= e($role === $currentRole ? 'selected' : '') ?>><?= e(status_label($role)) ?></option>
                                                 <?php endforeach; ?>
                                             </select>
                                         </label>

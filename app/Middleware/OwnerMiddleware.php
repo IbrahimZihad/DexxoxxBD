@@ -23,6 +23,16 @@ final class OwnerMiddleware implements MiddlewareContract
         $user = Auth::user();
 
         if ($user === null) {
+            // JSON callers get a real 401 instead of a login page. Browser forms
+            // keep the friendly redirect because a 401 page would lose their work.
+            if ($request->wantsJson()) {
+                return Response::json([
+                    'ok' => false,
+                    'message' => 'Sign in as an administrator to continue.',
+                    'code' => 'unauthenticated',
+                ], 401);
+            }
+
             return Response::redirect(route('admin.login') . '?reason=required');
         }
 
@@ -33,6 +43,14 @@ final class OwnerMiddleware implements MiddlewareContract
                 'path' => $request->path(),
                 'ip' => $request->ip(),
             ]);
+
+            if ($request->wantsJson()) {
+                return Response::json([
+                    'ok' => false,
+                    'message' => 'Only an administrator can do that.',
+                    'code' => 'forbidden',
+                ], 403);
+            }
 
             throw new HttpException(403, 'Only an administrator can do that.');
         }
