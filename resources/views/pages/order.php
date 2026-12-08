@@ -77,6 +77,7 @@ $moment = $createdAt === '' ? false : strtotime($createdAt);
 
 $view->setSection('title', 'Order ' . $orderNo . ' - ' . $brandName);
 $view->setSection('canonical', route('order.show', ['orderNo' => $orderNo]));
+$view->setSection('robots', 'noindex,follow');
 
 $deliveryTitle = match ($fulfillmentStatus) {
     'delivered' => 'Delivered',

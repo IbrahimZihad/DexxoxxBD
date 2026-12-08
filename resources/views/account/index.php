@@ -32,6 +32,7 @@ $view->extend('layouts/app');
 $view->setSection('title', 'My account - ' . $brandName);
 $view->setSection('meta_description', 'Your ' . $brandName . ' orders, payment states and delivery history in one place.');
 $view->setSection('canonical', route('account'));
+$view->setSection('robots', 'noindex,follow');
 
 $stats = [
     ['label' => 'Orders on file', 'value' => (string) (int) ($summary['orders'] ?? 0), 'note' => 'placed with this email', 'tone' => 'from-brand-600 to-brand-500'],
@@ -238,7 +239,10 @@ $stats = [
                         <?= e(setting('whatsapp.agent_role', 'Order desk')) ?>. Quote your order number and
                         we can see the whole history without asking you to explain it.
                     </p>
-                    <p class="mt-3 text-xs text-white/70"><?= e(setting('whatsapp.hours', 'Open 9:00 AM - 11:00 PM (Dhaka time), every day')) ?></p>
+                    <?php $supportHours = trim((string) setting('whatsapp.hours', '')); ?>
+                    <?php if ($supportHours !== ''): ?>
+                        <p class="mt-3 text-xs text-white/70"><?= e($supportHours) ?></p>
+                    <?php endif; ?>
                     <?php if ($whatsappUrl !== ''): ?>
                         <a href="<?= e($whatsappUrl) ?>" target="_blank" rel="noopener" class="mt-4 inline-flex items-center gap-2 rounded-brand bg-white px-5 py-3 text-sm font-black text-wa-700 transition-transform duration-200 hover:-translate-y-0.5">
                             <svg class="h-5 w-5 text-wa-600" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">

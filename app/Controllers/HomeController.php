@@ -13,6 +13,7 @@ use App\Models\Order;
 use App\Models\Plan;
 use App\Models\Service;
 use App\Models\Testimonial;
+use App\Services\PaymentService;
 
 /**
  * Homepage: the animated shelf window. Everything here is read through the
@@ -142,8 +143,23 @@ final class HomeController extends Controller
             'description' => Settings::get('meta.description'),
             'slogan' => Settings::get('brand.tagline'),
             'areaServed' => 'BD',
-            'paymentAccepted' => 'bKash, Nagad, Rocket, Bank transfer, Card',
         ];
+
+        // Only advertise rails the checkout actually offers right now. The old
+        // hardcoded list named payment methods that may not be configured.
+        $accepted = [];
+
+        foreach (PaymentService::available() as $method) {
+            $label = trim((string) ($method['label'] ?? ''));
+
+            if ($label !== '') {
+                $accepted[] = $label;
+            }
+        }
+
+        if ($accepted !== []) {
+            $organization['paymentAccepted'] = implode(', ', array_unique($accepted));
+        }
 
         // Never emit empty schema properties: Google reads them as a claim that
         // the shop has no contact details.

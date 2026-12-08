@@ -236,9 +236,10 @@ $sections = [
                     <?php endforeach; ?>
                 </ol>
                 <p class="mt-5 rounded-brand bg-brand-50/70 px-4 py-3 text-xs leading-relaxed text-ink-400">
-                    Claims sent within days are solved within minutes. A claim for a 12-month plan raised in the
-                    eleventh month needs a bit more evidence from both sides - which is fair, and exactly why the
-                    replacement window exists early on.
+                    Claims are worked in the order they arrive. A clear report with the order number, the error and
+                    the date it started is handled fastest. A claim for a 12-month plan raised in the eleventh month
+                    needs a bit more evidence from both sides - which is fair, and exactly why the replacement window
+                    exists early on.
                 </p>
             </article>
 

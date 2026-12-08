@@ -15,6 +15,7 @@ $view->extend('layouts/app');
 $view->setSection('title', 'Forgot password - ' . $brandName);
 $view->setSection('meta_description', 'Reset your ' . $brandName . ' password with a single-use email link that expires in one hour.');
 $view->setSection('canonical', route('password.forgot'));
+$view->setSection('robots', 'noindex,nofollow');
 
 $steps = [
     ['Tell us the email', 'The one you used when you ordered - not the one on your Netflix account.'],

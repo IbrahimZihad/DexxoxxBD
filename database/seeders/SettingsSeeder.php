@@ -34,7 +34,7 @@ final class SettingsSeeder extends AbstractSeed
             ['general', 'brand.name', Env::get('APP_NAME', 'DexxozzBD')],
             ['general', 'brand.tagline', 'Premium subscriptions, delivered by hand.'],
             ['general', 'brand.logo', 'img/dexxoxxbd.jpeg'],
-            ['general', 'meta.description', 'Buy streaming, music, AI and storage subscriptions at Bangladeshi prices, with support on WhatsApp.'],
+            ['general', 'meta.description', 'Buy streaming, music, AI and storage subscriptions at Bangladeshi prices, with hand-checked payments and human support.'],
             ['general', 'hero.title', 'Every premium app you actually use, at a Bangladeshi price.'],
             ['general', 'hero.subtitle', 'Pick a plan and pay with bKash or Nagad. We confirm the payment and send your account details on WhatsApp.'],
             ['general', 'announcement.active', $announcement === '' ? '0' : '1'],

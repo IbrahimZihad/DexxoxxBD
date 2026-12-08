@@ -124,10 +124,12 @@ final class UserSeeder extends AbstractSeed
 
     private function userExists(string $email): bool
     {
-        return $this->fetchRow(
-            'select id from users where email = :email limit 1',
-            [':email' => $email]
-        ) !== false;
+        $statement = $this->getAdapter()->getConnection()->prepare(
+            'select id from users where email = ? limit 1'
+        );
+        $statement->execute([$email]);
+
+        return $statement->fetch() !== false;
     }
 
     /** @param array<string, mixed> $user */

@@ -87,7 +87,13 @@ final class App
             );
         }
 
-        Session::start($this->sessionCookiePath(), $this->request->isSecure());
+        // Secure by detection (HTTPS or a trusted proxy header), and also forced
+        // when the owner sets SESSION_SECURE=true so a proxy that strips the
+        // header cannot silently downgrade the cookie.
+        Session::start(
+            $this->sessionCookiePath(),
+            $this->request->isSecure() || (bool) Config::get('app.session.secure', false)
+        );
 
         // Shared before dispatch: controllers render during dispatch and so does
         // the error page, so a view reading $authUser or $errors must not find

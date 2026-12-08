@@ -23,7 +23,7 @@ final class Settings
         'brand.name' => 'DexxozzBD',
         'brand.tagline' => 'Premium subscriptions, delivered by hand.',
         'brand.logo' => 'img/dexxoxxbd.jpeg',
-        'meta.description' => 'Buy streaming, music, AI and storage subscriptions at Bangladeshi prices, with support on WhatsApp.',
+        'meta.description' => 'Buy streaming, music, AI and storage subscriptions at Bangladeshi prices, with hand-checked payments and human support.',
         'whatsapp.enabled' => '1',
         'whatsapp.agent_name' => 'Support desk',
         'whatsapp.agent_role' => 'Order desk',

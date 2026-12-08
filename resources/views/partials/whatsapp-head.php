@@ -38,7 +38,7 @@ $initial = mb_strtoupper(mb_substr(trim($agentName) === '' ? 'Z' : trim($agentNa
             </span>
             <span class="ml-auto flex items-center gap-1.5 text-[11px] font-semibold text-white/90">
                 <span class="h-2 w-2 animate-pulse rounded-full bg-wa-400"></span>
-                Online
+                Message us
             </span>
         </div>
 

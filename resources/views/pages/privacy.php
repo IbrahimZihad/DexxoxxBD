@@ -17,7 +17,7 @@ $address = setting('contact.address');
 $agentName = setting('whatsapp.agent_name', 'the order desk');
 $hoursPhrase = $hours !== '' ? $hours : 'opening hours';
 $holdMinutes = max(5, (int) setting('order.pending_hold_minutes', '90'));
-$sessionName = (string) App\Core\Config::get('app.session.name', 'zapsub_session');
+$sessionName = (string) App\Core\Config::get('app.session.name', 'dexxozzbd_session');
 // Read from the same config the session actually started with, so this sentence
 // cannot go stale when SESSION_LIFETIME changes in .env.
 $sessionHours = max(1, (int) round(((int) App\Core\Config::get('app.session.lifetime', 7200)) / 3600));

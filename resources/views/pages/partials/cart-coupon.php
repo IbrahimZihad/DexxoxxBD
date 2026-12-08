@@ -50,7 +50,7 @@ $message = trim((string) ($totals['coupon_message'] ?? ''));
                    type="text"
                    name="code"
                    value="<?= e(old('code')) ?>"
-                   placeholder="ZAPSUB10"
+                   placeholder="SAVE10"
                    autocomplete="off"
                    spellcheck="false"
                    maxlength="32"

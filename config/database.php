@@ -11,7 +11,7 @@ $suffix = strtolower(Env::get('APP_ENV', 'local')) === 'testing' ? '_test' : '';
 return [
     'host' => Env::get('DB_HOST', '127.0.0.1'),
     'port' => (int) Env::get('DB_PORT', '3307'),
-    'name' => Env::get('DB_NAME', 'zapsub') . $suffix,
+    'name' => Env::get('DB_NAME', 'dexxozzbd') . $suffix,
     'user' => Env::get('DB_USER', 'root'),
     'pass' => (string) Env::get('DB_PASS', ''),
     'charset' => Env::get('DB_CHARSET', 'utf8mb4'),

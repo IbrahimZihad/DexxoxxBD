@@ -19,6 +19,7 @@ $view->setSection('title', 'Choose a new password - ' . $brandName);
 // Deliberately not canonical to this URL: it carries a live token.
 $view->setSection('meta_description', 'Set a new ' . $brandName . ' password using the link that arrived in your email.');
 $view->setSection('canonical', route('password.forgot'));
+$view->setSection('robots', 'noindex,nofollow');
 ?>
 <div class="relative overflow-hidden bg-gradient-to-b from-accent-50 via-white to-white">
     <span class="blob -left-24 top-16 animate-blob opacity-35" aria-hidden="true"></span>

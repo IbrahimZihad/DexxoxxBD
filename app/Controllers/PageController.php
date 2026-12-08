@@ -79,8 +79,9 @@ final class PageController extends Controller
             $this->adminMailBody($data, $subject, $message->unreadCount())
         );
 
+        $hours = trim((string) setting('whatsapp.hours', ''));
         $thanks = 'Thank you - your message is in the queue. A person reads every thread, so expect a reply '
-            . 'during our opening hours: ' . setting('whatsapp.hours', '9:00 AM - 11:00 PM, every day') . '.';
+            . ($hours !== '' ? 'during our opening hours: ' . $hours . '.' : 'during opening hours.');
 
         // The page posts through [data-ajax] when the browser can, and the JS
         // only understands JSON; a plain post still gets the flash + redirect.

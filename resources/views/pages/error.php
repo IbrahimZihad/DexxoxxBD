@@ -58,6 +58,7 @@ $waHref = wa_link(
 $view->extend('layouts/app');
 $view->setSection('title', $status . ' - ' . $title . ' | ' . $brandName);
 $view->setSection('meta_description', 'The ' . $brandName . ' ' . $title . ' page: what happened and how to get back to ordering.');
+$view->setSection('robots', 'noindex,nofollow');
 
 $links = [
     ['route' => 'home', 'label' => 'Back to the shop', 'note' => 'Everything starts here', 'primary' => true],

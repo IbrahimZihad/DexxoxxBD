@@ -33,7 +33,7 @@ $view->setSection('meta_description', 'Talk to ' . $brandName . ': WhatsApp duri
 $view->setSection('canonical', route('contact'));
 
 $channels = array_values(array_filter([
-    wa_number() === '' ? null : ['label' => 'WhatsApp (fastest)', 'value' => $hours, 'href' => $whatsappUrl, 'icon' => 'chat'],
+    wa_number() === '' ? null : ['label' => 'WhatsApp', 'value' => $hours, 'href' => $whatsappUrl, 'icon' => 'chat'],
     $email === '' ? null : ['label' => 'Email', 'value' => $email, 'href' => 'mailto:' . $email, 'icon' => 'mail'],
     $phone === '' ? null : ['label' => 'Phone', 'value' => $phone, 'href' => 'tel:' . preg_replace('/[^0-9+]/', '', $phone), 'icon' => 'phone'],
     $address === '' ? null : ['label' => 'Where we work from', 'value' => $address, 'href' => '', 'icon' => 'pin'],
@@ -182,7 +182,7 @@ $promises = [
                 <?php if (wa_number() !== ''): ?>
                     <div class="reveal relative overflow-hidden rounded-card bg-gradient-to-br from-brand-700 via-brand-600 to-accent-600 p-6 text-white shadow-pop" data-reveal style="--reveal-delay:140ms">
                         <span class="blob -right-10 -top-12 animate-blob bg-white/15" aria-hidden="true"></span>
-                        <p class="relative text-xs font-black uppercase tracking-[0.2em] text-white/70">Fastest route</p>
+                        <p class="relative text-xs font-black uppercase tracking-[0.2em] text-white/70">Direct line</p>
                         <h3 class="relative mt-2 text-2xl font-black leading-tight">WhatsApp the order desk</h3>
                         <p class="relative mt-2 text-sm leading-relaxed text-white/85">
                             <?= e(setting('whatsapp.greeting', 'Hi! Need a hand choosing a plan?')) ?>

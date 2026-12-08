@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Core\Env;
 use Phinx\Seed\AbstractSeed;
 
 /**
@@ -18,6 +19,20 @@ final class CatalogSeeder extends AbstractSeed
 
     public function run(): void
     {
+        // Never wipe a catalogue the owner may have edited. A first install has
+        // no services, so it seeds normally; a live shop is left alone unless an
+        // operator explicitly asks for a rebuild (or is rebuilding demo data).
+        $existing = (int) $this->fetchRow('select count(*) as total from services')['total'];
+
+        if ($existing > 0 && !$this->rebuildAllowed()) {
+            $this->getOutput()->writeln(
+                '  <comment>Catalogue already has rows; leaving it untouched.</comment> '
+                . 'Set SEED_REBUILD_CATALOGUE=true to rebuild it from the seeder.'
+            );
+
+            return;
+        }
+
         // Truncating plans would leave existing order items pointing at rows
         // that no longer exist, so this only runs on a shop without real sales.
         $realOrders = (int) $this->fetchRow(
@@ -370,5 +385,14 @@ final class CatalogSeeder extends AbstractSeed
     private function price(float $monthly, float $factor): float
     {
         return round($monthly * $factor, 0);
+    }
+
+    /** A deliberate rebuild, or a demo reset, is allowed to truncate. */
+    private function rebuildAllowed(): bool
+    {
+        $explicit = filter_var((string) Env::get('SEED_REBUILD_CATALOGUE', 'false'), FILTER_VALIDATE_BOOL);
+        $demo = filter_var((string) Env::get('SEED_DEMO_DATA', 'false'), FILTER_VALIDATE_BOOL);
+
+        return $explicit || $demo;
     }
 }

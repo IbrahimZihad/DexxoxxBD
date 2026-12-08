@@ -17,7 +17,7 @@ use App\Core\App;
 $nonce = (string) ($cspNonce ?? App::cspNonce());
 
 $brandName = setting('brand.name', 'DexxozzBD');
-$pageTitle = $view->section('title', $brandName . ' - ' . setting('brand.tagline', 'Premium subscriptions, delivered in minutes.'));
+$pageTitle = $view->section('title', $brandName . ' - ' . setting('brand.tagline', 'Premium subscriptions, delivered by hand.'));
 $pageDescription = $view->section('meta_description', setting('meta.description'));
 $canonicalUrl = $view->section('canonical', current_url());
 $robots = $view->section('robots', 'index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1');

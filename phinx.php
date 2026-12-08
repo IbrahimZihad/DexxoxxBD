@@ -26,7 +26,7 @@ $connection = static fn (string $suffix): array => [
     // Adapter names are matched case-sensitively by Phinx: it is "mysql".
     'adapter'    => 'mysql',
     'host'       => Env::get('DB_HOST', '127.0.0.1'),
-    'name'       => Env::get('DB_NAME', 'zapsub') . $suffix,
+    'name'       => Env::get('DB_NAME', 'dexxozzbd') . $suffix,
     'user'       => Env::get('DB_USER', 'root'),
     'pass'       => (string) Env::get('DB_PASS', ''),
     'port'       => (int) Env::get('DB_PORT', '3307'),

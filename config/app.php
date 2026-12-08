@@ -19,7 +19,7 @@ return [
     'key' => (string) Env::get('APP_KEY', ''),
 
     'session' => [
-        'name' => Env::get('SESSION_NAME', 'zapsub_session'),
+        'name' => Env::get('SESSION_NAME', 'dexxozzbd_session'),
         'lifetime' => (int) Env::get('SESSION_LIFETIME', '7200'),
         'secure' => filter_var((string) Env::get('SESSION_SECURE', 'false'), FILTER_VALIDATE_BOOL),
     ],
@@ -70,5 +70,5 @@ return [
     // harmless. Each plan is one subscription, so this is also the line count.
     'max_items_per_order' => 10,
 
-    'order_number_prefix' => 'ZS',
+    'order_number_prefix' => Env::get('ORDER_NUMBER_PREFIX', 'DZB'),
 ];

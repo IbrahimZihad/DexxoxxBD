@@ -38,7 +38,8 @@ $phoneDigits = preg_replace('/[^\d+]/', '', setting('contact.phone')) ?? '';
                     <?= $view->component('brand-mark', ['size' => 'h-10 w-10', 'radius' => 'rounded-brand']) ?>
                     <span class="text-lg font-black tracking-tight text-white"><?= e($brandName) ?></span>
                 </a>
-                <p class="mt-4 text-sm leading-relaxed"><?= e(setting('brand.tagline', 'Premium subscriptions, delivered in minutes.')) ?></p>
+                <p class="mt-4 text-sm leading-relaxed"><?= e(setting('brand.tagline', 'Premium subscriptions, delivered by hand.')) ?></p>
+                <?php if (wa_number() !== ''): ?>
                 <a
                     href="<?= e(wa_link()) ?>"
                     target="_blank"
@@ -50,6 +51,7 @@ $phoneDigits = preg_replace('/[^\d+]/', '', setting('contact.phone')) ?? '';
                     </svg>
                     Chat with us
                 </a>
+                <?php endif; ?>
             </div>
 
             <div>
@@ -102,7 +104,9 @@ $phoneDigits = preg_replace('/[^\d+]/', '', setting('contact.phone')) ?? '';
                     <?php if (setting('contact.address') !== ''): ?>
                         <li class="text-white/70"><?= e(setting('contact.address')) ?></li>
                     <?php endif; ?>
-                    <li class="text-white/70"><?= e(setting('whatsapp.hours')) ?></li>
+                    <?php if (setting('whatsapp.hours') !== ''): ?>
+                        <li class="text-white/70"><?= e(setting('whatsapp.hours')) ?></li>
+                    <?php endif; ?>
                 </ul>
             </div>
         </div>

@@ -32,6 +32,7 @@ $view->extend('layouts/app');
 $view->setSection('title', 'Track your order - ' . $brandName);
 $view->setSection('meta_description', 'Enter your DexxozzBD order number and email to see payment, verification and delivery status.');
 $view->setSection('canonical', route('track'));
+$view->setSection('robots', 'noindex,follow');
 ?>
 <div class="relative bg-gradient-to-b from-brand-50 via-white to-white">
     <span class="blob -left-24 top-24 animate-blob opacity-35" aria-hidden="true"></span>

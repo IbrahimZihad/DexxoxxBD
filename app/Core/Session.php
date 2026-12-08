@@ -21,7 +21,7 @@ final class Session
             return;
         }
 
-        $name = (string) Config::get('app.session.name', 'zapsub_session');
+        $name = (string) Config::get('app.session.name', 'dexxozzbd_session');
         $lifetime = (int) Config::get('app.session.lifetime', 7200);
 
         // Session IDs must not ride in the URL.

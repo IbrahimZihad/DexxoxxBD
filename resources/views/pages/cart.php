@@ -22,6 +22,7 @@ $view->extend('layouts/app');
 $view->setSection('title', 'Your subscriptions - ' . $brandName);
 $view->setSection('meta_description', 'Review the subscription plans you selected and check out with bKash, Nagad, Rocket or card.');
 $view->setSection('canonical', route('cart'));
+$view->setSection('robots', 'noindex,follow');
 ?>
 <div class="relative bg-gradient-to-b from-brand-50 via-white to-white">
     <span class="blob -left-20 top-24 animate-blob opacity-40" aria-hidden="true"></span>

@@ -78,11 +78,12 @@ final class Response
     {
         $csp = implode('; ', [
             "default-src 'self'",
-            "script-src 'self' 'nonce-" . $cspNonce . "' 'unsafe-eval' https://cdn.tailwindcss.com https://www.googletagmanager.com",
+            "script-src 'self' 'nonce-" . $cspNonce . "' 'unsafe-eval' https://cdn.tailwindcss.com https://www.googletagmanager.com https://www.googleadservices.com https://www.google.com",
             "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
             "font-src 'self' data: https://fonts.gstatic.com",
-            "img-src 'self' data: https: https://www.google-analytics.com https://www.googleadservices.com https://googleads.g.doubleclick.net",
-            "connect-src 'self' https://www.google-analytics.com https://region1.google-analytics.com https://www.googletagmanager.com https://googleads.g.doubleclick.net",
+            "img-src 'self' data: https: https://www.google-analytics.com https://www.googletagmanager.com https://www.googleadservices.com https://googleads.g.doubleclick.net",
+            "connect-src 'self' https://www.google-analytics.com https://region1.google-analytics.com https://analytics.google.com https://www.googletagmanager.com https://www.googleadservices.com https://googleads.g.doubleclick.net https://www.google.com",
+            "frame-src 'self' https://www.google.com https://www.googleadservices.com https://googleads.g.doubleclick.net",
             "form-action 'self'",
             "frame-ancestors 'self'",
             "base-uri 'self'",

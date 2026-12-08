@@ -62,8 +62,8 @@ foreach ($groups as $category => $rows) {
                 </h1>
                 <p class="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-ink-400">
                     Written by the same people who verify the payments and send the logins, so the answers
-                    describe what really happens at <?= e($brandName) ?> - average handover
-                    <?= e((string) $deliveryMinutes) ?> minutes, every plan priced in Bangladeshi taka.
+                    describe what really happens at <?= e($brandName) ?><?= $deliveryMinutes > 0 ? ' - average handover ' . e((string) $deliveryMinutes) . ' minutes' : '' ?>,
+                    every plan priced in Bangladeshi taka.
                 </p>
             </div>
 
@@ -190,7 +190,7 @@ foreach ($groups as $category => $rows) {
                 <ul class="mt-4 space-y-1.5 text-sm text-white/70">
                     <li class="flex items-center gap-2">
                         <span class="h-1.5 w-1.5 rounded-full bg-emerald-400" aria-hidden="true"></span>
-                        Average answer time inside opening hours: minutes, not days.
+                        A person, not a bot, reads and answers every message during opening hours.
                     </li>
                     <?php $guarantee = setting('trust.guarantee'); ?>
                     <?php if ($guarantee !== ''): ?>

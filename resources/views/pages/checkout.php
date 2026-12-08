@@ -43,6 +43,7 @@ $view->extend('layouts/app');
 $view->setSection('title', 'Checkout - ' . $brandName);
 $view->setSection('meta_description', 'Place your ' . $brandName . ' order and pay with bKash, Nagad, Rocket, card or bank transfer.');
 $view->setSection('canonical', route('checkout'));
+$view->setSection('robots', 'noindex,follow');
 ?>
 <div class="relative bg-gradient-to-b from-brand-50 via-white to-white">
     <span class="blob -right-24 top-16 animate-blob opacity-30" aria-hidden="true"></span>

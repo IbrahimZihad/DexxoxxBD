@@ -34,7 +34,7 @@ $view->setSection('json_ld', $jsonLd);
 $steps = [
     ['Pick a plan', 'Choose the brand, the seats and how many months you want. The price you see is the price you pay.', 'M4 6h16M4 12h10M4 18h7'],
     ['Pay with bKash or Nagad', 'Send the exact total to the number on the checkout page and paste the transaction ID.', 'M12 3v18M7 8h10M7 16h10'],
-    ['Get it on WhatsApp', 'A human verifies the payment and sends your login within minutes - no ticket queue.', 'M4 5h16v10H8l-4 4V5Z'],
+    ['Get it on WhatsApp', 'A human verifies the payment and sends your login on WhatsApp - no ticket queue.', 'M4 5h16v10H8l-4 4V5Z'],
 ];
 ?>
 <div class="bg-white">
@@ -58,7 +58,7 @@ $steps = [
                 </h1>
 
                 <p class="mt-5 max-w-xl text-base leading-relaxed text-ink-400 md:text-lg">
-                    <?= e(setting('hero.subtitle', 'Pick a plan, pay with bKash or Nagad, and get your account details on WhatsApp within minutes.')) ?>
+                    <?= e(setting('hero.subtitle', 'Pick a plan, pay with bKash or Nagad, and get your account details on WhatsApp.')) ?>
                 </p>
 
                 <div class="mt-8 flex flex-wrap items-center gap-3">
@@ -297,18 +297,20 @@ $steps = [
         <div class="relative mx-auto flex max-w-7xl flex-col items-center gap-6 px-4 py-14 text-center lg:flex-row lg:justify-between lg:px-6 lg:text-left">
             <div>
                 <h2 class="text-2xl font-black tracking-tight text-white md:text-3xl">Still deciding? Ask a human first.</h2>
+                <?php $homeHours = trim((string) setting('whatsapp.hours', '')); ?>
                 <p class="mt-2 max-w-xl text-sm leading-relaxed text-white/85">
-                    Tell us what you watch or work with and we will name the cheapest tier that fits - usually
-                    <?= e(setting('whatsapp.agent_name', 'our order desk')) ?> replies in a couple of minutes.
+                    Tell us what you watch or work with and <?= e(setting('whatsapp.agent_name', 'our order desk')) ?>
+                    will name the cheapest tier that fits<?= $homeHours !== '' ? ' - replies during ' . e($homeHours) : '' ?>.
                 </p>
             </div>
-            <a href="<?= e(wa_link('Hi ' . $brandName . ', which plan do you suggest for me?')) ?>"
-               target="_blank" rel="noopener"
+            <?php $homeHasWa = wa_number() !== ''; ?>
+            <a href="<?= e($homeHasWa ? wa_link('Hi ' . $brandName . ', which plan do you suggest for me?') : route('contact')) ?>"
+               <?= $homeHasWa ? 'target="_blank" rel="noopener"' : '' ?>
                class="inline-flex shrink-0 items-center gap-3 rounded-brand bg-white px-6 py-4 text-base font-black text-brand-700 shadow-card transition-transform duration-200 hover:-translate-y-0.5">
                 <svg class="h-6 w-6 text-wa-600" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                     <path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.2-1.3A10 10 0 1 0 12 2Zm5.3 14c-.2.6-1.2 1.2-1.7 1.2-.5.1-1 .1-1.7-.1-.9-.3-2.3-1-3.6-2.6-1-1.2-1.6-2.5-1.7-3-.1-.6.3-1.4.8-1.8.2-.2.4-.2.6-.2h.5c.2 0 .3 0 .4.3l.6 1.4c.1.2 0 .4-.1.5l-.4.5c-.1.1-.1.3 0 .4.3.5 1.2 1.5 2.1 1.9.2.1.3.1.5-.1l.5-.6c.1-.2.3-.2.5-.1l1.4.7c.2.1.3.2.3.4 0 .2 0 .7-.3 1.2Z"/>
                 </svg>
-                Chat on WhatsApp
+                <?= $homeHasWa ? 'Chat on WhatsApp' : 'Contact us' ?>
             </a>
         </div>
     </section>

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Core\Config;
 use App\Core\Database;
 
 final class Order extends Model
@@ -17,15 +18,21 @@ final class Order extends Model
     ];
 
     /**
-     * Human-readable, guessable order number: ZS-YYMM-####-## so a customer can
-     * read it over the phone. Uniqueness is enforced by the column, and this
+     * Human-readable, guessable order number: AAA-YYMM-DDxxxx so a customer can
+     * read it over the phone. The prefix comes from config so the brand can be
+     * renamed without breaking existing orders: lookups use the stored number,
+     * never a re-derived one. Uniqueness is enforced by the column, and this
      * loop just keeps trying until it lands on a free one.
      */
     public function nextOrderNumber(): string
     {
+        $prefix = strtoupper(trim((string) Config::get('app.order_number_prefix', 'DZB')));
+        $prefix = $prefix === '' ? 'DZB' : $prefix;
+
         for ($attempt = 0; $attempt < 12; $attempt++) {
             $candidate = sprintf(
-                'ZS-%s-%s%s',
+                '%s-%s-%s%s',
+                $prefix,
                 date('ym'),
                 date('d'),
                 strtoupper(substr(bin2hex(random_bytes(3)), 0, 4))
@@ -36,7 +43,7 @@ final class Order extends Model
             }
         }
 
-        return 'ZS-' . date('ymdHis') . '-' . random_int(100, 999);
+        return $prefix . '-' . date('ymdHis') . '-' . random_int(100, 999);
     }
 
     public function findByOrderNo(string $orderNo): ?array

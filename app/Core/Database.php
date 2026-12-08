@@ -31,7 +31,7 @@ final class Database
             'mysql:host=%s;port=%d;dbname=%s;charset=%s',
             (string) ($config['host'] ?? '127.0.0.1'),
             (int) ($config['port'] ?? 3307),
-            (string) ($config['name'] ?? 'zapsub'),
+            (string) ($config['name'] ?? 'dexxozzbd'),
             (string) ($config['charset'] ?? 'utf8mb4')
         );
 

@@ -104,9 +104,13 @@ final class UserController extends Controller
         $newActive = (int) ($data['is_active'] ?? 0);
         $isSelf = $userId === (int) (Auth::id() ?? 0);
 
-        // Self-lockout guard.
+        // Self-lockout guard: keep the signed-in owner inside the admin pool.
         if ($isSelf && $newActive !== 1) {
             return $this->refuse('team', 'You cannot deactivate your own account. Ask another administrator.');
+        }
+
+        if ($isSelf && $newRole !== 'admin') {
+            return $this->refuse('team', 'You cannot remove your own administrator role. Ask another administrator.');
         }
 
         // Last-admin guard: refuse any change that would take an active admin out
@@ -370,6 +374,14 @@ final class UserController extends Controller
                 route('admin.user.show', ['id' => $userId]),
                 'info',
                 'That account already has that role, so nothing was changed.'
+            );
+        }
+
+        if ($userId === (int) (Auth::id() ?? 0) && $newRole !== 'admin') {
+            return $this->redirect(
+                route('admin.user.show', ['id' => $userId]),
+                'error',
+                'You cannot remove your own administrator role. Ask another administrator.'
             );
         }
 

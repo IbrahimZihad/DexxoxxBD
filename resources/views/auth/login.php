@@ -17,6 +17,7 @@ $view->extend('layouts/app');
 $view->setSection('title', 'Sign in - ' . $brandName);
 $view->setSection('meta_description', 'Sign in to ' . $brandName . ' to see your orders, payment status and delivery history in one place.');
 $view->setSection('canonical', route('login'));
+$view->setSection('robots', 'noindex,nofollow');
 
 $perks = [
     ['Every order in one place', 'Payment, verification and delivery states, kept per order.'],

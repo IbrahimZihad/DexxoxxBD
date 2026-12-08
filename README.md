@@ -26,7 +26,7 @@ composer install
 cp .env.example .env      # then fill in DB_* and the SEED_* passwords
 composer key              # writes a fresh APP_KEY into .env
 composer migrate          # Phinx creates every table
-composer seed             # catalogue, plans, coupons, users, demo orders, inbox
+composer seed             # settings, catalogue, plans, FAQs and the owner account
 npm install && npm run build:css   # only if you change resources/
 ```
 
@@ -54,14 +54,21 @@ Read your own value in PowerShell with:
 
 ### Seeding safety
 
-Seeders are idempotent and refuse to touch a shop that has real trade:
-`CatalogSeeder`, `UserSeeder` and `DemoOrderSeeder` abort if any order exists whose
-number does not start with `ZS-DEMO`. Delete the demonstration data with:
+Seeders are non-destructive. `SettingsSeeder` inserts only missing keys and never
+overwrites a value saved in admin; `UserSeeder` creates an administrator only when
+none exists and never resets a password; `ContentSeeder` adds missing FAQs and leaves
+existing questions alone. `CatalogSeeder` leaves an existing catalogue untouched,
+refuses to rebuild when real (non-`ZS-DEMO`) orders exist, and only truncates when
+`SEED_REBUILD_CATALOGUE=true` (or `SEED_DEMO_DATA=true`) is set deliberately.
+
+Demo rows are written only when `SEED_DEMO_DATA=true`, and they use `.invalid`
+addresses and `ZS-DEMO-*` order numbers so they cannot be mistaken for trade. To
+remove them from a database that once ran in demo mode:
 
 ```sql
 delete from orders where order_no like 'ZS-DEMO%';
-delete from users where email in ('ibrahimzihad5@gmail.com','rafi@zapsub.test','tanvir@example.com','nusrat@example.com');
-delete from coupons where code in ('ZAP10','STUDENT15','ANNUAL100','FIRST50','WEEKEND','EID2024','PARTNER30');
+delete from contact_messages where email like '%@dexxozzbd.invalid';
+delete from users where email like '%@dexxozzbd.invalid';
 ```
 
 ---

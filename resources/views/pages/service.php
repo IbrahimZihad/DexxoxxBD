@@ -30,6 +30,7 @@ $rawColor = (string) ($service['brand_color'] ?? '');
 $brand = preg_match('/^#[0-9a-fA-F]{3,8}$/', $rawColor) === 1 ? $rawColor : '#7c50f2';
 $mark = trim((string) ($service['logo_mark'] ?? '')) !== '' ? trim((string) $service['logo_mark']) : mb_substr($serviceName, 0, 1);
 $serviceImage = media_url((string) ($service['image_path'] ?? ''));
+$serviceHours = trim((string) setting('whatsapp.hours', ''));
 
 $heroStyle = 'background-image:linear-gradient(140deg,' . $brand . ' 0%,#1c0b47 82%)';
 
@@ -287,7 +288,7 @@ $view->setSection('json_ld', $jsonLd);
                         <li class="flex gap-3">
                             <span class="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-brand-600 text-xs font-black text-white">2</span>
                             <span>
-                                <?= e(setting('payment.instruction', 'Send the exact amount with any personal number, then paste the TrxID below. We verify it manually and deliver within minutes.')) ?>
+                                <?= e(setting('payment.instruction', 'Send the exact amount with any personal number, then paste the TrxID below. We verify it manually and deliver during opening hours.')) ?>
                             </span>
                         </li>
                         <li class="flex gap-3">
@@ -397,17 +398,17 @@ $view->setSection('json_ld', $jsonLd);
                 <h2 class="text-2xl font-black tracking-tight text-white md:text-3xl">Not sure which <?= e($serviceName) ?> plan fits?</h2>
                 <p class="mt-2 max-w-xl text-sm leading-relaxed text-white/85">
                     Tell us how many people will use it and what you watch or build with it -
-                    <?= e(setting('whatsapp.agent_name', 'our order desk')) ?> will name the cheapest tier that works,
-                    usually in a couple of minutes between 9 AM and 11 PM.
+                    <?= e(setting('whatsapp.agent_name', 'our order desk')) ?> will name the cheapest tier that works<?= $serviceHours !== '' ? ', usually within a couple of minutes during ' . e($serviceHours) : '' ?>.
                 </p>
             </div>
-            <a href="<?= e(wa_link('Hi ' . $brandName . ', which ' . $serviceName . ' plan should I take?')) ?>"
-               target="_blank" rel="noopener"
+            <?php $serviceHasWa = wa_number() !== ''; ?>
+            <a href="<?= e($serviceHasWa ? wa_link('Hi ' . $brandName . ', which ' . $serviceName . ' plan should I take?') : route('contact')) ?>"
+               <?= $serviceHasWa ? 'target="_blank" rel="noopener"' : '' ?>
                class="inline-flex shrink-0 items-center gap-3 rounded-brand bg-white px-6 py-4 text-base font-black text-brand-700 shadow-card transition-transform duration-200 hover:-translate-y-0.5">
                 <svg class="h-6 w-6 text-wa-600" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                     <path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.2-1.3A10 10 0 1 0 12 2Zm5.3 14c-.2.6-1.2 1.2-1.7 1.2-.5.1-1 .1-1.7-.1-.9-.3-2.3-1-3.6-2.6-1-1.2-1.6-2.5-1.7-3-.1-.6.3-1.4.8-1.8.2-.2.4-.2.6-.2h.5c.2 0 .3 0 .4.3l.6 1.4c.1.2 0 .4-.1.5l-.4.5c-.1.1-.1.3 0 .4.3.5 1.2 1.5 2.1 1.9.2.1.3.1.5-.1l.5-.6c.1-.2.3-.2.5-.1l1.4.7c.2.1.3.2.3.4 0 .2 0 .7-.3 1.2Z"/>
                 </svg>
-                Chat on WhatsApp
+                <?= $serviceHasWa ? 'Chat on WhatsApp' : 'Contact us' ?>
             </a>
         </div>
     </section>

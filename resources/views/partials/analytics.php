@@ -31,8 +31,8 @@ $nonce = (string) ($cspNonce ?? App\Core\App::cspNonce());
     <div id="analytics-consent" hidden class="fixed inset-x-0 bottom-0 z-[9998] border-t border-brand-100 bg-white/95 px-4 py-4 shadow-card backdrop-blur">
         <div class="mx-auto flex max-w-5xl flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <p class="text-sm leading-relaxed text-ink-700">
-                We use privacy-friendly analytics to see which plans people actually open. You can decline and keep browsing -
-                nothing changes about ordering.
+                We use privacy-friendly analytics and, when ads are running, conversion measurement to see which plans people
+                actually open. You can decline and keep browsing - nothing changes about ordering.
                 <a href="<?= e(route('privacy')) ?>" class="font-bold text-brand-700 underline decoration-accent-400 decoration-2 underline-offset-4">Read the privacy policy</a>.
             </p>
             <div class="flex shrink-0 items-center gap-2">
@@ -51,6 +51,17 @@ $nonce = (string) ($cspNonce ?? App\Core\App::cspNonce());
         var consentRequired = <?= $consentRequired ? 'true' : 'false' ?>;
         var storageKey = 'dexxozzbd-analytics-consent';
         var loaded = false;
+
+        // Events raised before consent is granted wait here; they only ever
+        // reach Google after the visitor accepts (or when consent is off).
+        window.dzbQueue = window.dzbQueue || [];
+        window.dzbEvent = function (name, params) {
+            if (window.gtag) {
+                window.gtag('event', name, params);
+            } else {
+                window.dzbQueue.push([name, params]);
+            }
+        };
 
         function rememberedChoice() {
             try {
@@ -80,9 +91,13 @@ $nonce = (string) ($cspNonce ?? App\Core\App::cspNonce());
             };
 
             window.gtag('js', new Date());
+            // Nothing loads before this point, so consent is already established
+            // for visitors who reach here (accepted, or consent not required).
+            // Ad measurement is granted so Google Ads conversions count;
+            // personalised advertising stays off.
             window.gtag('consent', 'default', {
-                ad_storage: 'denied',
-                ad_user_data: 'denied',
+                ad_storage: 'granted',
+                ad_user_data: 'granted',
                 ad_personalization: 'denied',
                 analytics_storage: 'granted'
             });
@@ -94,6 +109,12 @@ $nonce = (string) ($cspNonce ?? App\Core\App::cspNonce());
             if (adsId) {
                 window.gtag('config', adsId, { allow_enhanced_conversions: true });
             }
+
+            // Flush anything raised while consent was still pending.
+            (window.dzbQueue || []).forEach(function (event) {
+                window.gtag('event', event[0], event[1]);
+            });
+            window.dzbQueue = [];
 
             var script = document.createElement('script');
             script.async = true;

@@ -15,6 +15,7 @@ $view->extend('layouts/app');
 $view->setSection('title', 'Create an account - ' . $brandName);
 $view->setSection('meta_description', 'Open a free ' . $brandName . ' account to keep every subscription order, payment status and delivery note in one place.');
 $view->setSection('canonical', route('register'));
+$view->setSection('robots', 'noindex,nofollow');
 
 $rules = [
     ['At least 8 characters', 'Longer is better - a phrase you can type fast beats a puzzle.'],

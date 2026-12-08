@@ -333,8 +333,8 @@ if (!function_exists('status_badge')) {
     {
         return match ($status) {
             'paid', 'completed', 'delivered', 'verified', 'active' => 'bg-emerald-100 text-emerald-800 ring-1 ring-emerald-200',
-            'pending_verification', 'processing', 'assigned', 'pending' => 'bg-amber-100 text-amber-800 ring-1 ring-amber-200',
-            'cancelled', 'failed', 'rejected', 'refunded', 'unpaid' => 'bg-rose-100 text-rose-800 ring-1 ring-rose-200',
+            'pending_verification', 'processing', 'assigned', 'pending', 'suspended' => 'bg-amber-100 text-amber-800 ring-1 ring-amber-200',
+            'cancelled', 'failed', 'rejected', 'refunded', 'unpaid', 'blocked' => 'bg-rose-100 text-rose-800 ring-1 ring-rose-200',
             default => 'bg-slate-100 text-slate-700 ring-1 ring-slate-200',
         };
     }

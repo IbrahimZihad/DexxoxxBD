@@ -63,10 +63,41 @@ $txnHint = trim((string) ($selectedRail['txn_hint'] ?? ''));
 $needsTxn = (bool) ($selectedRail['requires_txn'] ?? false);
 $selectedLabel = trim((string) ($selectedRail['label'] ?? ''));
 
+// Google Ads conversion. Only emitted when both the AW- id and the label are
+// configured, and the event goes through the consent-aware queue in the
+// analytics partial. transaction_id lets Google discard the repeat hit when a
+// customer reloads this page.
+$adsConversion = '';
+$rawAdsId = strtoupper(trim((string) app()->config('analytics.ads_id', '')));
+$rawAdsLabel = trim((string) app()->config('analytics.ads_conversion_label', ''));
+
+if (preg_match('/^AW-[0-9]{6,20}$/', $rawAdsId) === 1
+    && preg_match('/^[A-Za-z0-9_-]{4,40}$/', $rawAdsLabel) === 1
+    && $orderNo !== ''
+    && $total > 0
+    && !$closed
+) {
+    $adsConversion = $rawAdsId . '/' . $rawAdsLabel;
+    $flags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT;
+    $view->setSection(
+        'body_scripts',
+        'window.dzbEvent(' . json_encode('conversion', $flags) . ', ' . json_encode(
+            [
+                'send_to' => $adsConversion,
+                'value' => (float) number_format($total, 2, '.', ''),
+                'currency' => 'BDT',
+                'transaction_id' => $orderNo,
+            ],
+            $flags
+        ) . ');'
+    );
+}
+
 $view->extend('layouts/app');
 $view->setSection('title', 'Pay for order ' . $orderNo . ' - ' . $brandName);
 $view->setSection('meta_description', 'Send the exact amount and submit your transaction reference so our team can verify it by hand.');
 $view->setSection('canonical', route('order.pay', ['orderNo' => $orderNo]));
+$view->setSection('robots', 'noindex,follow');
 ?>
 <div class="relative bg-gradient-to-b from-brand-50 via-white to-white">
     <span class="blob -left-24 top-32 animate-blob opacity-35" aria-hidden="true"></span>
