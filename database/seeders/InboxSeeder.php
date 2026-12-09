@@ -67,6 +67,10 @@ final class InboxSeeder extends AbstractSeed
      */
     private function removeLegacyMessages(): void
     {
+        if (!$this->purgeLegacyEnabled()) {
+            return;
+        }
+
         $emails = [
             'sadia@dexxozzbd.invalid', 'tariq@dexxozzbd.invalid', 'mim@dexxozzbd.invalid',
             'rubaiya@dexxozzbd.invalid', 'arif@dexxozzbd.invalid', 'shamima@dexxozzbd.invalid',
@@ -83,6 +87,12 @@ final class InboxSeeder extends AbstractSeed
     private function demoEnabled(): bool
     {
         return filter_var((string) Env::get('SEED_DEMO_DATA', 'false'), FILTER_VALIDATE_BOOL);
+    }
+
+    /** Deletions of old demo rows are opt-in so an upgrade never alters saved data. */
+    private function purgeLegacyEnabled(): bool
+    {
+        return filter_var((string) Env::get('SEED_PURGE_LEGACY_PLACEHOLDERS', 'false'), FILTER_VALIDATE_BOOL);
     }
 
     /** @return list<array<int, string|null|int>> */

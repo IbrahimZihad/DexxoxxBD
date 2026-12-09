@@ -131,6 +131,10 @@ final class ContentSeeder extends AbstractSeed
      */
     private function removeLegacyFaqs(): void
     {
+        if (!$this->purgeLegacyEnabled()) {
+            return;
+        }
+
         $legacy = [
             'How long until I get my account?' => 'Most orders go out within 10 to 15 minutes between 9 AM and 11 PM. Outside those hours the queue is worked first thing in the morning, and the order page tells you where you are.',
             'What if the account stops working?' => 'Send us a WhatsApp message with the order number. Within the guarantee window we replace the account or refund the unused days. No forms, no arguing.',
@@ -154,6 +158,10 @@ final class ContentSeeder extends AbstractSeed
      */
     private function removeLegacyTestimonials(): void
     {
+        if (!$this->purgeLegacyEnabled()) {
+            return;
+        }
+
         $quotes = [
             'Paid at 9:40 PM, login was in my WhatsApp by 9:52. I have used three sellers before and nobody was this fast.',
             'My playlists survived the switch, which is the only thing I cared about. Second month with them now.',
@@ -182,5 +190,11 @@ final class ContentSeeder extends AbstractSeed
     private function demoEnabled(): bool
     {
         return filter_var((string) Env::get('SEED_DEMO_DATA', 'false'), FILTER_VALIDATE_BOOL);
+    }
+
+    /** Deletions of old demo copy are opt-in so an upgrade never alters saved data. */
+    private function purgeLegacyEnabled(): bool
+    {
+        return filter_var((string) Env::get('SEED_PURGE_LEGACY_PLACEHOLDERS', 'false'), FILTER_VALIDATE_BOOL);
     }
 }

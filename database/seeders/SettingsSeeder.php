@@ -98,12 +98,18 @@ final class SettingsSeeder extends AbstractSeed
     }
 
     /**
-     * Old seeds wrote test addresses and invented sales figures. Delete a row
-     * only when its value is still one of those exact placeholders; an edited
-     * value is always left alone.
+     * Old seeds wrote test addresses and invented sales figures. This cleanup is
+     * opt-in: a normal upgrade must leave every stored setting exactly as it was.
+     * Set SEED_PURGE_LEGACY_PLACEHOLDERS=true (after a backup) to delete rows that
+     * still hold one of those exact placeholder values. A value the owner edited
+     * is never a match, so it is always left alone.
      */
     private function removeLegacyPlaceholders(): void
     {
+        if (!$this->purgeLegacyEnabled()) {
+            return;
+        }
+
         $legacy = [
             'whatsapp.number' => ['8801700000000', '8801712345678'],
             'whatsapp.agent_name' => ['Rafi'],
@@ -141,5 +147,10 @@ final class SettingsSeeder extends AbstractSeed
             }
             $statement->execute();
         }
+    }
+
+    private function purgeLegacyEnabled(): bool
+    {
+        return filter_var((string) Env::get('SEED_PURGE_LEGACY_PLACEHOLDERS', 'false'), FILTER_VALIDATE_BOOL);
     }
 }

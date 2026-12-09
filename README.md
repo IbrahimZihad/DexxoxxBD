@@ -54,12 +54,19 @@ Read your own value in PowerShell with:
 
 ### Seeding safety
 
-Seeders are non-destructive. `SettingsSeeder` inserts only missing keys and never
-overwrites a value saved in admin; `UserSeeder` creates an administrator only when
-none exists and never resets a password; `ContentSeeder` adds missing FAQs and leaves
-existing questions alone. `CatalogSeeder` leaves an existing catalogue untouched,
-refuses to rebuild when real (non-`ZS-DEMO`) orders exist, and only truncates when
-`SEED_REBUILD_CATALOGUE=true` (or `SEED_DEMO_DATA=true`) is set deliberately.
+Seeders are non-destructive on an existing database. `SettingsSeeder` inserts only
+missing keys and never overwrites a value saved in admin; `UserSeeder` creates an
+administrator only when none exists and never resets a password; `ContentSeeder`
+adds missing FAQs and leaves existing questions alone. `CatalogSeeder` leaves an
+existing catalogue untouched, refuses to rebuild when real (non-`ZS-DEMO`) orders
+exist, and only truncates when `SEED_REBUILD_CATALOGUE=true` (or
+`SEED_DEMO_DATA=true`) is set deliberately.
+
+Old demo copy (test emails, `01712-345678`-style numbers, invented trust figures,
+demo coupons and inbox messages) is **not** deleted by a normal seed run. That
+cleanup is opt-in: set `SEED_PURGE_LEGACY_PLACEHOLDERS=true` once, after a backup,
+if the previous database still shows those values. It matches exact placeholder
+strings only, so a value the owner edited is never touched.
 
 Demo rows are written only when `SEED_DEMO_DATA=true`, and they use `.invalid`
 addresses and `ZS-DEMO-*` order numbers so they cannot be mistaken for trade. To
@@ -70,6 +77,48 @@ delete from orders where order_no like 'ZS-DEMO%';
 delete from contact_messages where email like '%@dexxozzbd.invalid';
 delete from users where email like '%@dexxozzbd.invalid';
 ```
+
+### Upgrading an existing database
+
+The migrations added for image management and user status are additive: they add
+nullable columns and indexes, and never rename, rewrite or drop existing columns
+or rows. The only data they write is the brand-new `users.status` column, derived
+from the existing `is_active` flag.
+
+Safe order for a live shop:
+
+```bash
+# 1. Back up first (mysqldump or your host's snapshot tool).
+mysqldump -u USER -p DB_NAME > backup-$(date +%F).sql
+
+# 2. See which migrations Phinx has already recorded.
+composer status
+
+# 3. Apply only the outstanding ones.
+composer migrate
+
+# 4. Optional: insert missing settings rows without touching saved values.
+composer seed
+```
+
+`composer migrate` is safe to re-run: the new migrations check for an existing
+column before adding it. `composer seed` only inserts rows whose key/slug/email is
+missing.
+
+If `composer status` reports every migration as pending but the tables already
+exist, that database predates Phinx. Do **not** run `composer migrate` blindly -
+Phinx would try to `CREATE TABLE` over the existing tables. Verify the schema,
+then seed the `phinxlog` table with the baseline versions (after a backup), or
+apply the two additive `ALTER TABLE` statements manually:
+
+```sql
+alter table services add column image_path varchar(255) null after logo_mark;
+alter table plans    add column image_path varchar(255) null after badge;
+alter table users    add column status enum('active','suspended','blocked') not null default 'active' after is_active;
+alter table users    add index users_status_index (status);
+update users set status = 'suspended' where is_active = 0;
+```
+
 
 ---
 

@@ -22,13 +22,17 @@ final class CouponSeeder extends AbstractSeed
     {
         $codes = ['ZAP10', 'STUDENT15', 'ANNUAL100', 'FIRST50', 'WEEKEND', 'EID2024', 'PARTNER30'];
 
-        // These codes were demo fixtures. Remove them even when demo mode is off
-        // so an old install cannot keep advertising STUDENT15 after launch.
-        $placeholders = implode(', ', array_fill(0, count($codes), '?'));
-        $statement = $this->getAdapter()->getConnection()->prepare(
-            'delete from coupons where code in (' . $placeholders . ')'
-        );
-        $statement->execute($codes);
+        // These codes were demo fixtures. Removing them is opt-in: a normal
+        // upgrade must not delete a coupon the owner may have recreated. Run
+        // SEED_PURGE_LEGACY_PLACEHOLDERS=true once (after a backup) to clean an
+        // old install that still advertises STUDENT15.
+        if ($this->purgeLegacyEnabled()) {
+            $placeholders = implode(', ', array_fill(0, count($codes), '?'));
+            $statement = $this->getAdapter()->getConnection()->prepare(
+                'delete from coupons where code in (' . $placeholders . ')'
+            );
+            $statement->execute($codes);
+        }
 
         if (!$this->demoEnabled()) {
             return;
@@ -140,5 +144,11 @@ final class CouponSeeder extends AbstractSeed
     private function demoEnabled(): bool
     {
         return filter_var((string) Env::get('SEED_DEMO_DATA', 'false'), FILTER_VALIDATE_BOOL);
+    }
+
+    /** Deletions of old demo rows are opt-in so an upgrade never alters saved data. */
+    private function purgeLegacyEnabled(): bool
+    {
+        return filter_var((string) Env::get('SEED_PURGE_LEGACY_PLACEHOLDERS', 'false'), FILTER_VALIDATE_BOOL);
     }
 }
